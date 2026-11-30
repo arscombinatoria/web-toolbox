@@ -27,7 +27,7 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@eslint-community/regexpp": "4.12.3",
+    "@eslint-community/regexpp": "4.12.4",
     "@jsquash/avif": "2.1.1",
     "@jsquash/oxipng": "2.3.0",
     "exceljs-community": "5.2.3",
