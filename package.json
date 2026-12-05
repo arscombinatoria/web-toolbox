@@ -18,7 +18,7 @@
     "test:badge": "node --test scripts/generate-coverage-badge.test.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "^31.0.1",
