@@ -445,9 +445,8 @@ it('サンプル一覧はDOM順と位置を保ち、成功時だけ画面外の�
   expect([...samples.querySelectorAll('.image-sample')]).toEqual(buttons);
   expect(samples.compareDocumentPosition(document.querySelector('.image-drop')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(document.querySelector('.image-drop')!.compareDocumentPosition(document.querySelector('.image-comparison-area')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  const stagePosition = stage.compareDocumentPosition(document.querySelector('.image-view-tools')!);
-  expect(stagePosition & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(document.querySelector('.image-view-tools')!.compareDocumentPosition(document.querySelector('.image-controls')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(stage.previousElementSibling).toBe(document.querySelector('.image-view-tools'));
+  expect(stage.compareDocumentPosition(document.querySelector('.image-controls')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
   Object.defineProperty(stage, 'getBoundingClientRect', {
     configurable: true,

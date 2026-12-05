@@ -915,7 +915,17 @@ test('ズーム・パンを画像の固定倍率で行い、比較位置と変�
   await expect(plus).toBeDisabled();
 });
 
-test('倍率操作はプレビュー直下に右寄せし、狭い画面と両テーマで収まる', async ({ page }) => {
+test('320×720でサンプルを開くと画像と倍率ボタンが同時に見える', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('./?tool=image-converter');
+  await page.getByLabel('画質の自動評価').uncheck();
+  await page.getByRole('button', { name: /^レッサーパンダ・写真/ }).click();
+
+  await expect(page.locator('.image-stage')).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('group', { name: '表示倍率' })).toBeInViewport({ ratio: 1 });
+});
+
+test('倍率操作はプレビュー直上に右寄せし、狭い画面と両テーマで収まる', async ({ page }) => {
   await page.goto('./?tool=image-converter');
   await page.getByLabel('画質の自動評価').uncheck();
   await page.locator('[type=file]').setInputFiles(await testImage(page));
@@ -944,7 +954,7 @@ test('倍率操作はプレビュー直下に右寄せし、狭い画面と両�
       };
       const buttons = [...tools.querySelectorAll('button')].map(rect);
       return {
-        adjacent: stage.nextElementSibling === tools,
+        adjacent: tools.nextElementSibling === stage,
         stage: rect(stage),
         tools: rect(tools),
         settings: rect(settings),
@@ -953,9 +963,9 @@ test('倍率操作はプレビュー直下に右寄せし、狭い画面と両�
       };
     });
     expect(layout.adjacent).toBe(true);
-    expect(layout.tools.y).toBeGreaterThanOrEqual(layout.stage.bottom);
+    expect(layout.tools.bottom).toBeLessThanOrEqual(layout.stage.y);
     expect(layout.tools.right).toBeCloseTo(layout.stage.right, 0);
-    expect(layout.settings.y).toBeGreaterThanOrEqual(layout.tools.bottom);
+    expect(layout.settings.y).toBeGreaterThanOrEqual(layout.stage.bottom);
     expect(layout.scrollWidth).toBeLessThanOrEqual(width);
     for (let index = 1; index < layout.buttons.length; index++) {
       expect(layout.buttons[index - 1]!.right).toBeLessThanOrEqual(layout.buttons[index]!.x);
@@ -1129,7 +1139,7 @@ test('比較・変換カードは320・768・1280pxの両テーマで重なら�
         };
       });
       expect(layout.scrollWidth, `${width}px ${scheme} document`).toBeLessThanOrEqual(layout.viewportWidth);
-      expect(layout.zoom.top, `${width}px ${scheme} zoom position`).toBeGreaterThanOrEqual(layout.stage.bottom);
+      expect(layout.zoom.bottom, `${width}px ${scheme} zoom position`).toBeLessThanOrEqual(layout.stage.top);
       expect(layout.stage.height, `${width}px ${scheme} preview cap`).toBeLessThanOrEqual(900 * .65 + 2);
       expect(layout.stage.height, `${width}px ${scheme} preview ratio`).toBeGreaterThanOrEqual(layout.stage.width * .5 - 2);
       for (const [index, panel] of layout.panels.entries()) {
