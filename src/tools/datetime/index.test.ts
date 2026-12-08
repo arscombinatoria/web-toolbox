@@ -67,6 +67,14 @@ it('時計・時間帯・日付境界を更新し、再表示で更新、破棄�
   expect(view.querySelector('[data-now-jst]')?.textContent).toBe('2026-10-17 23:59');
   expect(view.querySelector('.is-current')?.textContent).toContain('23:00');
   expect(view.querySelector('[data-now-jst]')?.closest('[aria-live], [role="status"]')).toBeNull();
+  const tableDate = view.querySelector<HTMLInputElement>('#datetime-table-date')!;
+  tableDate.value = '';
+  tableDate.dispatchEvent(new Event('input'));
+  expect(rows(view)).toHaveLength(0);
+  view.querySelector<HTMLButtonElement>('[data-today]')!.click();
+  expect(tableDate.value).toBe('2026-10-17');
+  expect(rows(view)).toHaveLength(24);
+  expect(view.querySelector('.is-current')?.textContent).toContain('23:00');
   vi.advanceTimersByTime(60000);
   expect(view.querySelector('[data-now-jst]')?.textContent).toBe('2026-10-18 00:00');
   expect(view.querySelector('.is-current')).toBeNull();

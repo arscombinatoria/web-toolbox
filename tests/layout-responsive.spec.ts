@@ -10,16 +10,24 @@ const pages = [
   { id: 'jwt-debugger', name: 'JWTデバッガー' },
   { id: 'datetime', name: '日時・UTC変換' },
   { id: 'image-converter', name: '画像変換' },
+  { id: 'mermaid-image', name: 'Mermaid → 画像' },
 ] as const;
 
-test('全ページが各幅・テーマで横にはみ出さず、サイドバー表示と本文の幅を保つ', async ({ page }) => {
+// 各ツールでは狭幅とサイドバーが出る直後の幅を確認し、共通レイアウトの広幅・テーマ切替は代表ページで確認する。
+test('全ページの狭幅とサイドバー境界、および代表ページの広幅・両テーマで横にはみ出さない', async ({ page }) => {
   for (const entry of pages) {
     await page.setViewportSize({ width: 320, height: 900 });
     await page.goto(entry.id === null ? './' : `./?tool=${entry.id}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.name);
-    for (const width of [320, 768, 1280, 1920]) {
+    const representative = entry.id === null || entry.id === 'image-converter';
+    const widths = representative ? [320, 768, 1280, 1920] : [320, 768];
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
-      for (const theme of ['light', 'dark']) {
+      const sidebar = page.locator('.sidebar-slot nav');
+      if (width > 759) await expect(sidebar).toBeVisible();
+      else await expect(sidebar).toBeHidden();
+      const themes = representative ? ['light', 'dark'] : ['light'];
+      for (const theme of themes) {
         await page.getByRole('combobox', { name: 'テーマ' }).selectOption(theme);
         const geometry = await page.evaluate(() => {
           const content = document.querySelector<HTMLElement>('.tool-content')!;

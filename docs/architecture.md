@@ -167,7 +167,7 @@ UIはリクエストのAbortController識別と破棄フラグで、古い取得
 
 `api.test.ts`はHTTP・JSON・両IP形式の境界値、通信障害、本文読み込み中を含む10秒タイムアウト、開始前／実行中の中止、タイマー解放を検証します。`index.test.ts`は両バージョンの成功・失敗の組み合わせ、連打抑止、独立表示、再取得、コピーと破棄後の更新抑制、高さ再計算を検証します。
 
-`tests/ip-address.spec.ts`は表示・再取得・実Clipboard API・エラー復帰・切り替え・狭幅両テーマを、`tests/ip-address-layout.spec.ts`はChromiumとFirefox、両テーマ、320／768／1280／1920pxでIPv4・IPv6の表示幅、最大長のIPv4・IPv6、折り返し、状態変化時の幅維持、IPv4との高さ、手動選択を検証します。実APIへの到達性はモックテストの保証範囲外です。
+`tests/ip-address.spec.ts`は表示・再取得・実Clipboard API・ルート離脱時の実通信の中止・狭幅両テーマを、`tests/ip-address-layout.spec.ts`はChromiumとFirefox、両テーマ、320／768／1280／1920pxでIPv4・IPv6の表示幅、最大長のIPv4・IPv6、折り返し、状態変化時の幅維持、IPv4との高さ、手動選択を検証します。実APIへの到達性はモックテストの保証範囲外です。
 
 ### IP登録情報検索 — `rdap-lookup`／ネットワーク
 
@@ -407,7 +407,7 @@ SVG文字列を`innerHTML`へ挿入せず、`image/svg+xml`のBlob URLを`img.sr
 
 `logic.test.ts`は全24行、月末・年末・うるう年・0〜99年・入出力年境界、不正入力、秒省略、ISO・Unixの正負出力を検証します。epochの前後1秒と0秒、UTC／JSTの往復、入力範囲外になる境界出力も確認します。ローカル依存性はNode.js 26のTypeScript読み込みで別プロセスを起動し、`UTC`・`Asia/Tokyo`・`America/Los_Angeles`・`Pacific/Kiritimati`で夏時間切り替え日の変換・24時間表を比較します。`index.test.ts`は固定時計とfake timerで日付境界・再表示・破棄、コピー待機中の変更／破棄を確認します。
 
-`index.test.ts`は前後半各12行と時系列、両表からの選択、11時台から12時台へのハイライト移動、不正な表日付からの復帰、固定形式・秒省略・詳細入力エラーからの復帰、時計とコピー競合・破棄を検証します。`tests/datetime.spec.ts`は固定時計と`America/Los_Angeles`のローカルゾーンで、表とハイライト、日付・行の選択、詳細変換、不正入力、実コピーと失敗、モバイル両テーマ、時間帯更新、切り替えを検証します。`tests/datetime-layout.spec.ts`はChromium・Firefoxで`ja-JP`／`en-US`、異なるブラウザタイムゾーン、1280pxでの2列、390px／320pxでの縦並びと横はみ出し、両表のキーボード／クリック選択、意図しないフォーカス移動の有無、明示的な詳細欄への復帰を確認します。クリップボード権限を使う既存の詳細コピー検証はChromiumのみです。
+`index.test.ts`は前後半各12行と時系列、両表からの選択、11時台から12時台へのハイライト移動、不正な表日付からの復帰、固定形式・秒省略・詳細入力エラーからの復帰、時計とコピー競合・破棄を検証します。`tests/datetime.spec.ts`は固定時計と`America/Los_Angeles`のローカルゾーンで、固定形式の時刻入力とUTC切り替え、ルート再表示、実コピーと失敗、モバイル両テーマでの現在行の背景色を検証します。`tests/datetime-layout.spec.ts`はChromium・Firefoxで`ja-JP`／`en-US`、異なるブラウザタイムゾーン、1280pxでの2列、390px／320pxでの縦並びと横はみ出し、両表のキーボード／クリック選択、意図しないフォーカス移動の有無、明示的な詳細欄への復帰を確認します。クリップボード権限を使う既存の詳細コピー検証はChromiumのみです。
 
 ### 画像変換 — `image-converter`
 
