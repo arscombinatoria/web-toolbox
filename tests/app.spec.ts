@@ -10,14 +10,14 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(page).toHaveTitle('Web Toolbox');
   await expect(page.locator('.home').getByText('日々の作業を、少し手軽に。', { exact: true })).toBeVisible();
   await expect(page.getByText('ブラウザで使える、小さな便利ツール集です。', { exact: true })).toBeVisible();
-  await expect(page.locator('.tool-card')).toHaveCount(8);
-  await expect(cardIcons).toHaveCount(8);
+  await expect(page.locator('.tool-card')).toHaveCount(9);
+  await expect(cardIcons).toHaveCount(9);
   await expect(home.locator('svg')).toBeVisible();
   await expect(home).toHaveAttribute('aria-current', 'page');
   const initialHistory = await page.evaluate(() => history.length);
   await home.click();
   expect(await page.evaluate(() => history.length)).toBe(initialHistory);
-  for (const name of ['IPアドレス確認', 'IP登録情報検索', '全角・半角変換', 'Markdown表変換', '正規表現ビジュアライザー', 'JWTデバッガー', '画像変換', '日時・UTC変換']) {
+  for (const name of ['IPアドレス確認', 'IP登録情報検索', '全角・半角変換', 'Markdown表変換', '正規表現ビジュアライザー', 'JWTデバッガー', '画像変換', 'Mermaid → 画像', '日時・UTC変換']) {
     const card = page.locator('.tool-card').filter({ has: page.getByRole('heading', { name, exact: true }) });
     await card.focus();
     await page.keyboard.press('Enter');
@@ -34,7 +34,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
     await expect(heading).toBeFocused();
     await expect(page).toHaveURL(/\/web-toolbox\/\?keep=yes$/);
     await expect(home).toHaveAttribute('aria-current', 'page');
-    await expect(cardIcons).toHaveCount(8);
+    await expect(cardIcons).toHaveCount(9);
     await expect(page.getByRole('navigation').locator('[aria-current="page"]')).toHaveCount(1);
   }
   await page.goBack();
@@ -45,7 +45,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(heading).toHaveText('Web Toolbox');
   await page.reload();
   await expect(heading).toHaveText('Web Toolbox');
-  await expect(cardIcons).toHaveCount(8);
+  await expect(cardIcons).toHaveCount(9);
   await page.goBack();
   await expect(heading).toHaveText('日時・UTC変換');
   await expect(copyIcon).toBeVisible();
@@ -118,18 +118,18 @@ test('モバイルメニューの開閉・フォーカス・選択・デスク�
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'ホーム', exact: true })).toBeFocused();
-  await expect(dialog.locator('nav a > svg')).toHaveCount(9);
+  await expect(dialog.locator('nav a > svg')).toHaveCount(10);
   const regexLink = dialog.getByRole('link', { name: '正規表現ビジュアライザー', exact: true });
   await expect(regexLink.locator('.sidebar-label')).toHaveText('正規表現ビジュアライザー');
   await expect(regexLink).not.toHaveAttribute('aria-label');
   await expect(regexLink).not.toHaveAttribute('aria-current');
   await expect(regexLink.locator('svg')).toBeVisible();
   // 最後のリンクからTabを押すとダイアログ内に戻る。
-  await dialog.getByRole('link', { name: '画像変換', exact: true }).focus();
+  await dialog.getByRole('link', { name: 'Mermaid → 画像', exact: true }).focus();
   await page.keyboard.press('Tab');
   await expect(dialog.getByRole('button', { name: '閉じる', exact: true })).toBeFocused();
   await page.keyboard.press('Shift+Tab');
-  await expect(dialog.getByRole('link', { name: '画像変換', exact: true })).toBeFocused();
+  await expect(dialog.getByRole('link', { name: 'Mermaid → 画像', exact: true })).toBeFocused();
   // 境界以外では通常のTab順序を維持する。
   await dialog.getByRole('button', { name: '閉じる', exact: true }).focus();
   await page.keyboard.press('Tab');
@@ -215,22 +215,25 @@ test('同じツールの再選択では入力を保持して見出しへフォ�
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
 });
 
-test('ホームはアプリのチャンクだけを読み込み、外部通信を行わない', async ({ page }) => {
+test('ホームはアプリと共通の起動コードだけを読み込み、外部通信を行わない', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
   await page.goto('./');
-  await expect(page.locator('.tool-card')).toHaveCount(8);
+  await expect(page.locator('.tool-card')).toHaveCount(9);
   // load完了までの全通信を確認し、動的チャンクや外部リクエストがないことを検証する。
   await page.waitForLoadState('networkidle');
   expect(requests.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
   const scripts = requests.filter(url => new URL(url).pathname.endsWith('.js'));
-  expect(scripts).toHaveLength(1);
-  expect(new URL(scripts[0]!).pathname).toMatch(/^\/web-toolbox\/assets\/index-[\w-]+\.js$/);
+  expect(scripts.map(url => new URL(url).pathname)).toEqual(expect.arrayContaining([
+    expect.stringMatching(/^\/web-toolbox\/assets\/index-[\w-]+\.js$/),
+    expect.stringMatching(/^\/web-toolbox\/assets\/preload-helper-[\w-]+\.js$/),
+  ]));
+  expect(scripts).toHaveLength(2);
   await page.locator('.tool-card[data-tool-id="width-converter"]').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('全角・半角変換');
   // 共通アイコンのチャンクはツールとともに読み込まれ、別ツールのチャンクは読み込まれない。
   const toolScripts = requests.map(url => new URL(url).pathname).filter(path =>
-    /\/(ip-address|rdap-lookup|width-converter|markdown-table|regex-visualizer|jwt-debugger|datetime|image-converter)-[\w-]+\.js$/.test(path),
+    /\/(ip-address|rdap-lookup|width-converter|markdown-table|regex-visualizer|jwt-debugger|datetime|image-converter|mermaid-image)-[\w-]+\.js$/.test(path),
   );
   expect(toolScripts).toEqual([expect.stringMatching(/\/width-converter-/)]);
 });

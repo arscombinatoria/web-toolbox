@@ -2,7 +2,7 @@
 
 ## 概要・設計方針
 
-Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・全角／半角変換・Markdown表変換・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・画像変換の8ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
+Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・全角／半角変換・Markdown表変換・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・画像変換・Mermaid → 画像の9ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
 
 Vanilla TypeScript（strict）、ES Modules、Vite、HTML/CSS、ブラウザ標準APIを使用します。UIフレームワークや状態管理ライブラリは使用せず、各ツールのDOM操作と通信・変換処理を分離しています。共通UIはRegistryのメタデータから生成し、ツール本体は必要時に読み込みます。
 
@@ -15,10 +15,11 @@ Vanilla TypeScript（strict）、ES Modules、Vite、HTML/CSS、ブラウザ標�
 ```text
 web-toolbox/
   index.html                       # HTML、スタイル適用前のテーマ復元
+  mermaid-renderer.html            # CSP付きのMermaid描画フレーム
   package.json / package-lock.json # コマンド・依存関係
   .nvmrc                           # Node.jsのメジャーバージョン
   tsconfig.json                    # strict型チェック
-  vite.config.ts                   # 配信base
+  vite.config.ts                   # 配信base・HTMLエントリ
   vitest.config.ts                 # Node既定・V8 Coverage
   playwright.config.ts             # ブラウザ・previewサーバー
   src/
@@ -47,6 +48,9 @@ web-toolbox/
         index.ts / logic.ts / verify.ts / style.css
       image-converter/
         index.ts / encoder.ts / style.css
+      mermaid-image/
+        index.ts / style.css / logic.ts / renderer.ts / protocol.ts
+        frame.ts / svg.ts / export.ts
       datetime/
         index.ts / logic.ts / style.css
   tests/                           # Playwrightのスモーク・詳細操作・IP欄レイアウト
@@ -64,7 +68,7 @@ web-toolbox/
 
 [src/registry.ts](../src/registry.ts)の`ToolDefinition`は`id`、`name`、`description`、`category`、`icon`、`load`を持ちます。`load`は固定パスを指定した動的importです。URLの文字列をimportパスに直接使用しません。共通の`ToolModule`型もRegistryで定義します。
 
-`categories`の配列順はサイドバーのカテゴリ順、`tools`の配列順はカテゴリ内のツール順とホームのカード順になります。現在のツール順はIP確認、IP登録情報検索、全角・半角、Markdown表、正規表現、JWT、日時、画像変換です。ホームはツール登録に含めず、`components/home.ts`で表示します。
+`categories`の配列順はサイドバーのカテゴリ順、`tools`の配列順はカテゴリ内のツール順とホームのカード順になります。現在のツール順はIP確認、IP登録情報検索、全角・半角、Markdown表、正規表現、JWT、日時、画像変換、Mermaid → 画像です。ホームはツール登録に含めず、`components/home.ts`で表示します。
 
 ホームのカードはRegistryのID・名前・説明・アイコンから生成し、サイドバーも同じツールアイコンを使います。アイコンは`lucide`の名前付きimportを使い、[components/icon.ts](../src/components/icon.ts)で文字色を継承する装飾SVGにします。ホーム表示時にはツールの`load`を呼ばず、ツール本体・正規表現Worker・regexpp・ExcelJS・joseを読み込まず、ipify・RDAPにも通信しません。ExcelJSはMarkdown表のダウンロード操作時、joseはJWTの署名検証操作時にさらに遅延読み込みします。
 
@@ -815,6 +819,17 @@ Oxipng追加時の最終確認では`npm test`が37ファイル・714テスト�
 
 AVIF追加時はVitestで設定の境界、実効可逆設定と非可逆設定の保持、`ftyp`、共有Blobと中止、古い処理結果の破棄を追加検証しました。ChromiumとFirefoxのE2Eでは実Wasm、奇数寸法のRGBA一致、保存したAVIFの再入力、JPEGとの混在評価、3種類のWorkerの排他、Wasm取得中の中止と失敗時の再試行、狭い画面と両テーマでのキーボード操作を確認しました。`npm test` は39ファイル・740件、`npm run build` は成功し、コンテナ用E2Eは188件すべて成功しました。
 
+### Mermaid → 画像 — `mermaid-image`／画像
+
+Registryの固定パスによる動的importから画面を開きます。Mermaid公式npmパッケージはViteの別HTMLエントリ `mermaid-renderer.html` に同梱し、このツールを開いたときにiframeで読み込みます。描画時に必要なチャンクも `/web-toolbox/` 配下から読み込みます。処理はブラウザ内で完結します。
+
+- `logic.ts` は生の記法と、バッククォートまたはチルダ3個以上で囲んだ単独のMermaidコードフェンスを正規化します。対応する図はフローチャート（`flowchart` / `graph`）とシーケンス図（`sequenceDiagram`）です。入力上限はUTF-16で12,000コード単位、ライブラリのフローチャート接続数上限は150です。HTMLラベルは無効にし、frontmatter・directives・クリック・リンク・HTML・カスタムスタイル・画像やアイコンを含む `@{…}` の拡張属性を受け付けません。
+- `renderer.ts` と `frame.ts` は `postMessage` の送信先を配信オリジンに固定し、受信時に `origin`、親または当該iframeの `source`、要求IDとメッセージの型・長さを検証します。iframeのsandboxはスクリプトと同一オリジンを許可し、同一オリジンのチャンクの読み込みとオリジン検証を可能にします。フレーム自身のCSPで画像・外部フォント・接続を禁止し、スクリプトは同一オリジン、スタイルはインラインに制限します。入力・結果はメモリ内で扱い、ネットワーク、ページURL、ログ、永続ストレージには書き込みません。
+- `svg.ts` はMermaidのstrictモードで得たSVGをXMLとして読み、描画用の要素・属性・CSSプロパティだけを残します。参照はSVG内のフラグメントに限ります。幅・高さは `viewBox` の値を切り上げて確定し、元の原点を保った白背景を追加します。SVGの上限は100万コード単位、画像の上限は1辺4,096px・合計8,388,608画素です。親ページは生成SVGをDOMへ挿入せず、同じBlobを画像プレビューとSVG・PNG保存に使います。`export.ts` は倍率適用後に再度寸法を検証してからCanvasに描画します。
+- `index.ts` はIME合成中の描画を止め、入力確定から400ms待って描画します。編集中は保存を無効にし、古い描画とPNG変換を中止扱いにします。倍率変更も処理中のPNGを取り消します。Canvasのエンコードなど既に始まった内部処理は、完了しても中止後の状態を更新しません。ツールを離れるとタイマー・通信・iframe・オブジェクトURLを解放します。広い画面では入力とプレビューを横に、狭い画面では縦に並べ、操作はプレビューの直下に配置します。
+
+Vitestは入力・寸法・通信形式の境界と非同期処理の競合を確認します。ChromiumとFirefoxのPlaywrightは、本番と同じベースパスから、日本語の図、ダウンロードしたSVGとPNGの寸法・描画、320pxでの配置、入力制限とiframeの通信遮断を確認します。
+
 ## テスト方針
 
 ### 単体テストとカバレッジ
@@ -823,7 +838,7 @@ AVIF追加時はVitestで設定の境界、実効可逆設定と非可逆設定�
 
 共通基盤では`router.test.ts`がURL・標準リンク操作・履歴通知、`tool-host.test.ts`が遅いimportの成功／失敗と新画面の競合、ホーム遷移、破棄契約、`components/home.test.ts`がRegistry順のカードと未ロード、`components/theme.test.ts`がOS追従・手動保存・ストレージ拒否・購読解除を検証します。
 
-`npm test`は通常のVitest実行、`npm run test:coverage`はV8 Coverageを有効にし、`text`と`json-summary`を出力します。`coverage.include`は`src/`のJS/TSコード全体を指定し、未importのソースも対象にします。test/spec・`__tests__`・型宣言を除外し、起動処理・共通UI・ルーター・ホスト・8ツールを含めます。最低閾値は設定せず、Playwrightのカバレッジを合算しません。Vitestと`@vitest/coverage-v8`は同一の完全バージョンに固定しています。
+`npm test`は通常のVitest実行、`npm run test:coverage`はV8 Coverageを有効にし、`text`と`json-summary`を出力します。`coverage.include`は`src/`のJS/TSコード全体を指定し、未importのソースも対象にします。test/spec・`__tests__`・型宣言を除外し、起動処理・共通UI・ルーター・ホスト・9ツールを含めます。最低閾値は設定せず、Playwrightのカバレッジを合算しません。Vitestと`@vitest/coverage-v8`は同一の完全バージョンに固定しています。
 
 ### E2Eと検証範囲
 

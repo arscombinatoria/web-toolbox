@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Clock, Globe, Image, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
+import { ArrowLeftRight, Clock, Globe, Image, ImageDown, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
 
 export interface ToolModule {
   mount(container: HTMLElement, input?: string): () => void;
@@ -69,6 +69,12 @@ export const tools: readonly ToolDefinition[] = [
     description: 'JPEG・PNG・AVIF・WebP・JPEG 2000への画像変換、画質比較、元ファイル比の確認',
     icon: Image,
     load: () => import('./tools/image-converter/index'),
+  },
+  {
+    id: 'mermaid-image', name: 'Mermaid → 画像', category: 'image',
+    description: 'フローチャートやシーケンス図をSVG・PNGで保存',
+    icon: ImageDown,
+    load: () => import('./tools/mermaid-image/index'),
   },
 ];
 
