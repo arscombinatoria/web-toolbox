@@ -58,6 +58,85 @@ async function checkTextFits(page: Page, svg: string, labels: string[]) {
   expect(measured).toEqual(labels.map(() => true));
 }
 
+for (const viewportWidth of [1280, 320]) {
+  for (const direction of ['LR', 'TD']) {
+    test(`${viewportWidth}px で ${direction} の図を原寸表示し、枠内でスクロールする`, async ({ page }) => {
+      await page.setViewportSize({ width: viewportWidth, height: 850 });
+      await page.goto('./?tool=mermaid-image');
+      const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
+      const previewSize = page.getByRole('combobox', { name: '表示サイズ' });
+      const scale = page.getByRole('combobox', { name: 'PNG 倍率' });
+      const preview = page.getByRole('region', { name: 'プレビュー' });
+      const image = preview.getByRole('img', { name: 'Mermaid 図のプレビュー' });
+      const svgButton = page.getByRole('button', { name: 'SVG を保存' });
+      const pngButton = page.getByRole('button', { name: 'PNG を保存' });
+
+      await expect(previewSize).toHaveValue('fit');
+      const chart = `flowchart ${direction}\n` + Array.from({ length: 10 }, (_, i) => `N${i}`).join(' --> ');
+      await input.fill(chart);
+      await expect(image).toBeVisible();
+      const natural = await image.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        return { width: img.naturalWidth, height: img.naturalHeight };
+      });
+      if (direction === 'LR') expect((await image.boundingBox())!.width).toBeLessThan(natural.width);
+
+      await scale.selectOption('2');
+      const fitSvg = await download(page, svgButton, 'mermaid.svg');
+      const fitPng = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+      expect(fitPng).toMatchObject({ width: natural.width * 2, height: natural.height * 2 });
+
+      await previewSize.selectOption('actual');
+      await expect(previewSize.locator('option:checked')).toHaveText('原寸（100%）');
+      await expect(scale).toHaveValue('2');
+      const actualBox = (await image.boundingBox())!;
+      expect(actualBox.width).toBeCloseTo(natural.width);
+      expect(actualBox.height).toBeCloseTo(natural.height);
+      const geometry = () => preview.evaluate((box) => {
+        const image = box.querySelector('img')!;
+        const rect = box.getBoundingClientRect();
+        const drawing = image.getBoundingClientRect();
+        return {
+          left: box.scrollLeft, top: box.scrollTop,
+          maxLeft: box.scrollWidth - box.clientWidth, maxTop: box.scrollHeight - box.clientHeight,
+          startX: drawing.left - rect.left - box.clientLeft,
+          startY: drawing.top - rect.top - box.clientTop,
+          endX: drawing.right - rect.left - box.clientLeft - box.clientWidth,
+          endY: drawing.bottom - rect.top - box.clientTop - box.clientHeight,
+        };
+      });
+      const start = await geometry();
+      expect(start).toMatchObject({ left: 0, top: 0, startX: 0, startY: 0 });
+      const horizontal = direction === 'LR';
+      expect(horizontal ? start.maxLeft : start.maxTop).toBeGreaterThan(0);
+      expect(horizontal ? start.maxTop : start.maxLeft).toBe(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewportWidth);
+      await preview.focus();
+      await expect(preview).toBeFocused();
+      await preview.press(horizontal ? 'ArrowRight' : 'ArrowDown');
+      await expect.poll(async () => {
+        const { left, top } = await geometry();
+        return horizontal ? left : top;
+      }).toBeGreaterThan(0);
+
+      await preview.evaluate((box) => { box.scrollTo(box.scrollWidth, box.scrollHeight); });
+      const end = await geometry();
+      // scrollWidth and clientWidth round to integers, while offsets can be fractional.
+      expect(Math.abs(end.left - start.maxLeft)).toBeLessThanOrEqual(1);
+      expect(Math.abs(end.top - start.maxTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(horizontal ? end.endX : end.endY)).toBeLessThanOrEqual(1);
+
+      expect(await download(page, svgButton, 'mermaid.svg')).toEqual(fitSvg);
+      expect(await pngPixels(page, await download(page, pngButton, 'mermaid.png'))).toEqual(fitPng);
+      await previewSize.selectOption('fit');
+      const fit = await geometry();
+      expect(fit.left).toBe(0);
+      expect(fit.top).toBe(0);
+      if (horizontal) expect((await image.boundingBox())!.width).toBeLessThan(natural.width);
+    });
+  }
+}
+
 test('公開パスの直リンクから日本語ラベルの SVG と 1×・2× PNG を保存する', async ({ page }) => {
   await page.goto('./?tool=mermaid-image');
   await expect(page).toHaveURL(/\/web-toolbox\/\?tool=mermaid-image$/);
