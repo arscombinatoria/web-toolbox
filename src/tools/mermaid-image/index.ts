@@ -18,8 +18,16 @@ export function mount(container: HTMLElement): () => void {
           autocapitalize="off" autocomplete="off" placeholder="flowchart TD&#10;  A[開始] --> B[完了]"></textarea>
       </section>
       <section>
-        <h2>プレビュー</h2>
-        <div class="mermaid-preview" aria-busy="false">
+        <div class="mermaid-preview-heading">
+          <h2 id="mermaid-preview-title">プレビュー</h2>
+          <label>表示サイズ
+            <select id="mermaid-preview-size">
+              <option value="fit">全体表示</option>
+              <option value="actual">原寸（100%）</option>
+            </select>
+          </label>
+        </div>
+        <div class="mermaid-preview" role="region" aria-labelledby="mermaid-preview-title" tabindex="0" aria-busy="false">
           <img alt="Mermaid 図のプレビュー" hidden />
         </div>
         <div class="mermaid-actions">
@@ -43,7 +51,8 @@ export function mount(container: HTMLElement): () => void {
   const input = view.querySelector('textarea')!;
   const preview = view.querySelector<HTMLDivElement>('.mermaid-preview')!;
   const image = view.querySelector('img')!;
-  const scale = view.querySelector('select')!;
+  const previewSize = view.querySelector<HTMLSelectElement>('#mermaid-preview-size')!;
+  const scale = view.querySelector<HTMLSelectElement>('.mermaid-actions select')!;
   const svgButton = view.querySelector<HTMLButtonElement>('[data-svg]')!;
   const pngButton = view.querySelector<HTMLButtonElement>('[data-png]')!;
   const status = view.querySelector<HTMLParagraphElement>('[role="status"]')!;
@@ -160,6 +169,11 @@ export function mount(container: HTMLElement): () => void {
     pngWork?.abort();
     pngWork = undefined;
     updateActions();
+  }, events);
+  previewSize.addEventListener('change', () => {
+    preview.classList.toggle('is-actual-size', previewSize.value === 'actual');
+    preview.scrollLeft = 0;
+    preview.scrollTop = 0;
   }, events);
   svgButton.addEventListener('click', () => {
     if (current) downloads.save(current.blob, 'mermaid.svg');

@@ -58,11 +58,42 @@ function open() {
     },
     svg: container.querySelector<HTMLButtonElement>('[data-svg]')!,
     png: container.querySelector<HTMLButtonElement>('[data-png]')!,
-    scale: container.querySelector('select')!,
+    scale: container.querySelector<HTMLSelectElement>('.mermaid-actions select')!,
+    preview: container.querySelector<HTMLElement>('.mermaid-preview')!,
+    previewSize: container.querySelector<HTMLSelectElement>('#mermaid-preview-size')!,
     status: container.querySelector('[role="status"]')!,
     image: container.querySelector('img')!,
   };
 }
+
+it('原寸表示の切り替えはプレビューだけに適用し、枠内のスクロールを戻す', async () => {
+  mocks.render.mockResolvedValue(drawing);
+  mocks.makePng.mockResolvedValue(new Blob());
+  const ui = open();
+  expect(ui.preview.tabIndex).toBe(0);
+  expect(ui.previewSize.value).toBe('fit');
+  ui.edit(chart);
+  await vi.advanceTimersByTimeAsync(400);
+  ui.scale.value = '2';
+  ui.scale.dispatchEvent(new Event('change'));
+  ui.previewSize.value = 'actual';
+  ui.previewSize.dispatchEvent(new Event('change'));
+  expect(ui.preview.classList.contains('is-actual-size')).toBe(true);
+  expect(ui.image.getAttribute('src')).toBe('blob:test');
+  expect(mocks.render).toHaveBeenCalledOnce();
+  ui.png.click();
+  expect(mocks.makePng.mock.calls[0]?.[1]).toMatchObject({ width: drawing.width, height: drawing.height });
+  expect(mocks.makePng.mock.calls[0]?.[2]).toBe(2);
+  ui.preview.scrollLeft = 30;
+  ui.preview.scrollTop = 40;
+  ui.previewSize.value = 'fit';
+  ui.previewSize.dispatchEvent(new Event('change'));
+  expect(ui.preview.classList.contains('is-actual-size')).toBe(false);
+  expect(ui.preview.scrollLeft).toBe(0);
+  expect(ui.preview.scrollTop).toBe(0);
+  await Promise.resolve();
+  expect(mocks.save).toHaveBeenCalledOnce();
+});
 
 it('IME を待ち、入力確定から 400ms 後に最新の図を描画する', async () => {
   mocks.render.mockResolvedValue(drawing);
