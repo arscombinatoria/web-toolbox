@@ -52,6 +52,7 @@ function open() {
   const input = container.querySelector('textarea')!;
   return {
     input,
+    sample: container.querySelector<HTMLButtonElement>('.mermaid-sample')!,
     edit(value: string) {
       input.value = value;
       input.dispatchEvent(new InputEvent('input'));
@@ -94,7 +95,7 @@ it('古い描画が遅れて完了しても最新の図・プレビュー URL �
   await vi.advanceTimersByTimeAsync(400);
   older.resolve({ ...drawing, width: 25 });
   await Promise.resolve();
-  expect(ui.status.textContent).toBe('200 × 100 px');
+  expect(ui.status.textContent).toBe('SVG: 200 × 100 px / PNG (1×): 200 × 100 px');
   expect(mocks.createUrl).toHaveBeenCalledOnce();
   ui.edit('');
   expect(ui.image.hasAttribute('src')).toBe(false);
@@ -113,6 +114,7 @@ it('編集中・倍率変更・離脱の PNG を保存せず、新しい描画�
   ui.png.click();
   expect(ui.png.disabled).toBe(true);
   expect(ui.svg.disabled).toBe(false);
+  expect(ui.status.textContent).toContain('PNG を作成中…');
   ui.scale.value = '2';
   ui.scale.dispatchEvent(new Event('change'));
   expect(mocks.makePng.mock.calls[0]?.[3].aborted).toBe(true);
@@ -135,4 +137,40 @@ it('編集中・倍率変更・離脱の PNG を保存せず、新しい描画�
   expect(mocks.disposeRenderer).toHaveBeenCalledOnce();
   expect(mocks.disposeDownloads).toHaveBeenCalledOnce();
   expect(mocks.revokeUrl).toHaveBeenCalledTimes(2);
+});
+
+it('2× の寸法上限を超えても SVG の寸法と保存が残る', async () => {
+  mocks.render.mockResolvedValue({ ...drawing, width: 2049 });
+  const ui = open();
+  ui.edit(chart);
+  await vi.advanceTimersByTimeAsync(400);
+  expect(ui.png.disabled).toBe(false);
+  ui.scale.value = '2';
+  ui.scale.dispatchEvent(new Event('change'));
+  expect(ui.status.textContent).toContain('SVG: 2049 × 100 px / PNG (2×): 4098 × 200 px');
+  expect(ui.status.textContent).toContain('寸法上限');
+  expect(ui.png.disabled).toBe(true);
+  expect(ui.svg.disabled).toBe(false);
+  ui.svg.click();
+  expect(mocks.save).toHaveBeenCalledOnce();
+});
+
+it('空欄をサンプルで描画し、入力済みの内容は保持する', async () => {
+  mocks.render.mockResolvedValue(drawing);
+  const ui = open();
+  expect(ui.sample.hidden).toBe(false);
+  ui.sample.click();
+  expect(ui.status.textContent).toBe('図を描画中…');
+  expect(ui.sample.hidden).toBe(true);
+  expect(ui.input.value).toContain('受付');
+  await vi.advanceTimersByTimeAsync(400);
+  expect(mocks.render.mock.calls[0]?.[0]).toBe(ui.input.value);
+  expect(ui.svg.disabled).toBe(false);
+  ui.edit(chart);
+  ui.sample.click();
+  expect(ui.input.value).toBe(chart);
+  ui.edit(' ');
+  expect(ui.sample.hidden).toBe(true);
+  ui.edit('');
+  expect(ui.sample.hidden).toBe(false);
 });
