@@ -185,6 +185,7 @@ test('320px のダーク表示で Markdown 内のシーケンス図を開き、�
   const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
   const svgButton = page.getByRole('button', { name: 'SVG を保存' });
   const pngButton = page.getByRole('button', { name: 'PNG を保存' });
+  await expect(page.getByRole('button', { name: 'サンプルを入れる' }).locator('svg')).toHaveCount(0);
   await input.fill('~~~mermaid\n' + sequence + '\n~~~');
   const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
   await checkTextFits(page, svg, ['送信側', '受信側', '確認メッセージ']);
@@ -195,6 +196,9 @@ test('320px のダーク表示で Markdown 内のシーケンス図を開き、�
   const preview = (await page.getByRole('img', { name: 'Mermaid 図のプレビュー' }).boundingBox())!;
   const button = (await pngButton.boundingBox())!;
   expect(button.y).toBeGreaterThanOrEqual(preview.y + preview.height);
+  for (const button of [svgButton, pngButton]) {
+    await expect(button.locator('svg.icon[aria-hidden="true"]')).toBeVisible();
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
   await input.fill('flowchart TD\n A[ラベルが閉じていない');
