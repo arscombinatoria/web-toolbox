@@ -1,5 +1,5 @@
-import { messages } from './logic';
-import { isRenderReply, type RenderRequest, type Rendered } from './protocol';
+import { messages, sourceLineCount } from './logic';
+import { isRenderReply, isSourceLine, type RenderRequest, type Rendered } from './protocol';
 
 export function createRenderer(container: HTMLElement) {
   const frame = document.createElement('iframe');
@@ -40,8 +40,13 @@ export function createRenderer(container: HTMLElement) {
       window.addEventListener('message', (event: MessageEvent<unknown>) => {
         if (event.origin !== origin || event.source !== frame.contentWindow ||
             !isRenderReply(event.data) || event.data.id !== request.id) return;
-        if ('error' in event.data) fail(new Error(messages[event.data.error]));
-        else {
+        if ('error' in event.data) {
+          const { error, line } = event.data;
+          const message = error === 'syntax' && isSourceLine(line, sourceLineCount(source))
+            ? `${messages.syntax}（${line}行目付近）`
+            : messages[error];
+          fail(new Error(message));
+        } else {
           cleanup();
           resolve(event.data.result);
         }

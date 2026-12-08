@@ -211,6 +211,52 @@ test('320px のダーク表示で Markdown 内のシーケンス図を開き、�
   await expect(page.getByRole('status')).toHaveText('Mermaid 記法を入力してください。');
 });
 
+test('実際の構文エラーは確認できた入力行だけを表示する', async ({ page }) => {
+  const probes = {
+    flow: 'flowchart TD\n A --> B\n C @@@ secretProbe\n B --> E',
+    sequence: 'sequenceDiagram\n A->>B: test\n secretProbe\n B->>A: reply',
+  };
+  const consoleMessages: string[] = [];
+  page.on('console', (message) => consoleMessages.push(message.text()));
+  page.on('pageerror', (error) => consoleMessages.push(error.message));
+  await page.addInitScript(() => {
+    const replies: Array<{ keys: string[]; error: unknown; line: unknown }> = [];
+    Object.assign(window, { mermaidErrorReplies: replies });
+    window.addEventListener('message', ({ data }) => {
+      if (data?.type === 'mermaid-result' && data.error) {
+        replies.push({ keys: Object.keys(data).sort(), error: data.error, line: data.line });
+      }
+    });
+  });
+  await page.goto('./?tool=mermaid-image');
+  const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
+  const status = page.getByRole('status');
+  const fallback = 'Mermaid の構文を確認してください。';
+  const fenced = ('\n```mermaid\n\n' + probes.flow + '\n```').replaceAll('\n', '\r\n');
+
+  const cases = [
+    { source: probes.flow, line: 3 },
+    { source: '\n' + probes.sequence, line: 4 },
+    { source: fenced, line: 6 },
+    { source: 'sequenceDiagram\n A->>B: test\n participant' },
+    { source: 'flowchart TD\n A --> B\n C[secretProbe' },
+    { source: 'sequenceDiagram\n A->>B: test\n loop example\n B->>A: reply' },
+  ];
+  for (const { source, line } of cases) {
+    await input.fill(source);
+    await expect(status).toHaveText(line ? `${fallback}（${line}行目付近）` : fallback);
+    await expect(page.getByRole('button', { name: 'SVG を保存' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'PNG を保存' })).toBeDisabled();
+  }
+  const replies = await page.evaluate(() => Reflect.get(window, 'mermaidErrorReplies'));
+  expect(replies).toEqual(cases.map(({ line }) => ({
+    keys: line ? ['error', 'id', 'line', 'type'] : ['error', 'id', 'type'],
+    error: 'syntax',
+    line,
+  })));
+  expect(consoleMessages.join('\n')).not.toMatch(/secretProbe|Parse error on line|Lexical error on line/);
+});
+
 test('描画は遅延読み込みし、入力の外部リソース・設定と iframe の外部通信を遮断する', async ({ page }) => {
   const requests: string[] = [];
   const outside = 'https://mermaid-resource.example.test';

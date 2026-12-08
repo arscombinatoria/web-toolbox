@@ -18,9 +18,19 @@ export const messages = {
   png: 'PNG を作成できませんでした。',
 } as const;
 
+export function sourceLineCount(text: string): number {
+  return (text.match(/\r\n|[\r\n]/g)?.length ?? 0) + 1;
+}
+
 export function prepareInput(raw: string): string {
+  return prepareInputWithLineOffset(raw).source;
+}
+
+export function prepareInputWithLineOffset(raw: string): { source: string; lineOffset: number } {
   if (raw.length > maxInputLength) throw new Error(messages.long);
-  let source = raw.trim();
+  const trimmedStart = raw.trimStart();
+  let lineOffset = sourceLineCount(raw.slice(0, raw.length - trimmedStart.length)) - 1;
+  let source = trimmedStart.trimEnd();
   if (!source) throw new Error(messages.empty);
 
   if (/^[`~]{3}/.test(source)) {
@@ -30,7 +40,10 @@ export function prepareInput(raw: string): string {
     const closing = new RegExp(`^[\\t ]*${opening[0]}{${opening.length},}[\\t ]*$`);
     const closingIndex = lines.findIndex((line) => closing.test(line));
     if (closingIndex < 0 || closingIndex !== lines.length - 1) throw new Error(messages.fence);
-    source = lines.slice(0, closingIndex).join('\n').trim();
+    const body = lines.slice(0, closingIndex).join('\n');
+    const bodyStart = body.trimStart();
+    lineOffset += sourceLineCount(body.slice(0, body.length - bodyStart.length));
+    source = bodyStart.trimEnd();
     if (!source) throw new Error(messages.empty);
   }
 
@@ -40,7 +53,7 @@ export function prepareInput(raw: string): string {
     throw new Error(messages.unsupported);
   }
   if (!/^(?:flowchart|graph|sequenceDiagram)(?=\s|;|$)/.test(code)) throw new Error(messages.type);
-  return source;
+  return { source, lineOffset };
 }
 
 export interface Dimensions {
