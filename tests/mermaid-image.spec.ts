@@ -232,3 +232,55 @@ test('描画は遅延読み込みし、入力の外部リソース・設定と i
   await page.getByRole('link', { name: 'ホーム', exact: true }).click();
   await expect(page.locator('iframe')).toHaveCount(0);
 });
+
+test('空欄にサンプルを入れ、倍率別の表示寸法とダウンロードを確認する', async ({ page }) => {
+  await page.goto('./?tool=mermaid-image');
+  const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
+  const sample = page.getByRole('button', { name: 'サンプルを入れる' });
+  const status = page.getByRole('status');
+  const svgButton = page.getByRole('button', { name: 'SVG を保存' });
+  const pngButton = page.getByRole('button', { name: 'PNG を保存' });
+  await expect(input).toBeEmpty();
+  await page.getByText('対応範囲', { exact: true }).click();
+  await expect(page.getByText('sequenceDiagram', { exact: true })).toBeVisible();
+  await page.getByText('対応範囲', { exact: true }).click();
+  await sample.focus();
+  await sample.press('Enter');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue(/flowchart TD.*受付/s);
+  await expect(sample).toHaveCount(0);
+  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  expect(svg).toContain('内容を確認');
+  const { width, height } = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+  await expect(status).toHaveText(`SVG: ${width} × ${height} px / PNG (1×): ${width} × ${height} px`);
+  await page.getByRole('combobox', { name: 'PNG 倍率' }).selectOption('2');
+  await expect(status).toHaveText(`SVG: ${width} × ${height} px / PNG (2×): ${width * 2} × ${height * 2} px`);
+  expect(await pngPixels(page, await download(page, pngButton, 'mermaid.png')))
+    .toMatchObject({ width: width * 2, height: height * 2 });
+  await input.clear();
+  await expect(sample).toBeVisible();
+});
+
+test('2× PNG の寸法上限を超えても SVG をダウンロードできる', async ({ page }) => {
+  await page.goto('./?tool=mermaid-image');
+  const chart = 'flowchart LR\n' + Array.from({ length: 14 }, (_, i) => `N${i}`).join(' --> ');
+  await page.getByRole('textbox', { name: 'Mermaid 記法' }).fill(chart);
+  const svgButton = page.getByRole('button', { name: 'SVG を保存' });
+  const pngButton = page.getByRole('button', { name: 'PNG を保存' });
+  await expect(pngButton).toBeEnabled();
+  const preview = page.getByRole('img', { name: 'Mermaid 図のプレビュー' });
+  const { width, height } = await preview.evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  });
+  expect(width).toBeGreaterThan(2048);
+  await page.getByRole('combobox', { name: 'PNG 倍率' }).selectOption('2');
+  await expect(pngButton).toBeDisabled();
+  await expect(page.getByRole('status')).toHaveText(
+    `SVG: ${width} × ${height} px / PNG (2×): ${width * 2} × ${height * 2} px。この倍率では PNG の寸法上限を超えます。`,
+  );
+  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  expect(svg).toContain(`width="${width}"`);
+  await page.getByRole('combobox', { name: 'PNG 倍率' }).selectOption('1');
+  await expect(pngButton).toBeEnabled();
+});
