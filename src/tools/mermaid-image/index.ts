@@ -1,8 +1,14 @@
 import { findTool } from '../../registry';
 import { createDownloads, makePng } from './export';
-import { canvasDimensions, messages, prepareInput, type Dimensions, type Scale } from './logic';
+import { canvasDimensions, messages, prepareInput, scaledDimensions, type Dimensions, type Scale } from './logic';
 import { createRenderer } from './renderer';
 import './style.css';
+
+const sample = 'flowchart TD\n  A[受付] --> B[内容を確認]\n  B --> C[完了]';
+
+function formatDimensions({ width, height }: Dimensions): string {
+  return `${width} × ${height} px`;
+}
 
 export function mount(container: HTMLElement): () => void {
   const view = document.createElement('div');
@@ -13,9 +19,15 @@ export function mount(container: HTMLElement): () => void {
     <div class="mermaid-columns">
       <section>
         <label for="mermaid-source">Mermaid 記法</label>
-        <p id="mermaid-help">フローチャートまたはシーケンス図。Markdown の Mermaid コードフェンスも貼り付けられます。</p>
+        <p id="mermaid-help">対応：フローチャート／シーケンス図、主な非対応：HTML・クリック／リンク・スタイル指定</p>
         <textarea id="mermaid-source" aria-describedby="mermaid-help" spellcheck="false"
           autocapitalize="off" autocomplete="off" placeholder="flowchart TD&#10;  A[開始] --> B[完了]"></textarea>
+        <button type="button" class="mermaid-sample">サンプルを入れる</button>
+        <details class="mermaid-support">
+          <summary>対応範囲</summary>
+          <p>フローチャート（<code>flowchart</code> / <code>graph</code>）とシーケンス図（<code>sequenceDiagram</code>）に対応します。単独の Markdown Mermaid コードフェンスも貼り付けられます。</p>
+          <p>設定の上書き（frontmatter / init）、HTML、クリック・リンク、カスタムスタイル、画像・アイコンなどの拡張属性は使用できません。</p>
+        </details>
       </section>
       <section>
         <div class="mermaid-preview-heading">
@@ -49,6 +61,7 @@ export function mount(container: HTMLElement): () => void {
   view.querySelector('.tool-description')!.textContent = tool.description;
   container.append(view);
   const input = view.querySelector('textarea')!;
+  const sampleButton = view.querySelector<HTMLButtonElement>('.mermaid-sample')!;
   const preview = view.querySelector<HTMLDivElement>('.mermaid-preview')!;
   const image = view.querySelector('img')!;
   const previewSize = view.querySelector<HTMLSelectElement>('#mermaid-preview-size')!;
@@ -89,11 +102,13 @@ export function mount(container: HTMLElement): () => void {
     pngButton.disabled = true;
     if (!current) return;
 
-    const result = `${current.width} × ${current.height} px`;
+    const factor = selectedScale();
+    const pngSize = scaledDimensions(current.width, current.height, factor);
+    const result = `SVG: ${formatDimensions(current)} / PNG (${factor}×): ${formatDimensions(pngSize)}`;
     try {
-      canvasDimensions(current.width, current.height, selectedScale());
+      canvasDimensions(current.width, current.height, factor);
       pngButton.disabled = !!pngWork;
-      status.textContent = pngWork ? 'PNG を作成中…' : result;
+      status.textContent = pngWork ? `${result}。PNG を作成中…` : result;
     } catch {
       status.textContent = `${result}。この倍率では PNG の寸法上限を超えます。`;
     }
@@ -118,6 +133,7 @@ export function mount(container: HTMLElement): () => void {
 
   function edit() {
     cancel();
+    sampleButton.hidden = composing || input.value !== '';
     if (composing) {
       status.textContent = '文字の確定を待っています…';
       return;
@@ -148,7 +164,7 @@ export function mount(container: HTMLElement): () => void {
       if (!job.signal.aborted) {
         pngWork = undefined;
         updateActions();
-        status.textContent = messages.png;
+        status.textContent += `。${messages.png}`;
       }
     } finally {
       if (pngWork === job) {
@@ -159,6 +175,12 @@ export function mount(container: HTMLElement): () => void {
   }
 
   const events = { signal: listeners.signal };
+  sampleButton.addEventListener('click', () => {
+    if (composing || input.value !== '') return;
+    input.value = sample;
+    input.focus();
+    edit();
+  }, events);
   input.addEventListener('input', (event) => {
     if (event instanceof InputEvent && event.isComposing) composing = true;
     edit();

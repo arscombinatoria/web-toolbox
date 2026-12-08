@@ -50,9 +50,12 @@ export interface Dimensions {
 
 export type Scale = 1 | 2;
 
-export function canvasDimensions(width: number, height: number, scale: Scale): Dimensions {
-  width *= scale;
-  height *= scale;
+export function scaledDimensions(width: number, height: number, scale: Scale): Dimensions {
+  return { width: width * scale, height: height * scale };
+}
+
+export function canvasDimensions(svgWidth: number, svgHeight: number, scale: Scale): Dimensions {
+  const { width, height } = scaledDimensions(svgWidth, svgHeight, scale);
   if (
     !Number.isInteger(width) || !Number.isInteger(height) ||
     width < 1 || height < 1 || width > maxSide || height > maxSide ||

@@ -35,6 +35,10 @@
 .mermaid-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
 .mermaid-actions label { display: inline-flex; align-items: center; gap: var(--space-1); }
 .mermaid-actions button:disabled { opacity: 0.55; cursor: default; }
+.mermaid-sample, .mermaid-support { margin-top: var(--space-1); }
+.mermaid-support { font-size: 0.875rem; }
+.mermaid-support summary { cursor: pointer; }
+.mermaid-support p { margin-block: var(--space-1); overflow-wrap: anywhere; }
 .mermaid-renderer {
   position: fixed;
   inset: 0 auto auto 0;
