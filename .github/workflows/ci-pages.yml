@@ -76,6 +76,9 @@ jobs:
           name: build-dist
           path: dist
       - run: npm run test:e2e -- --workers=3 --shard=${{ matrix.shard }}
+        env:
+          # Firefox refuses a HOME owned by a different user inside the job container.
+          HOME: /root
 
   ci:
     needs: [unit, build, e2e]
