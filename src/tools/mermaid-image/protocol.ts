@@ -15,7 +15,7 @@ export interface RenderRequest {
 }
 
 type RenderReply = { type: 'mermaid-result'; id: number } & (
-  { result: Rendered } | { error: RenderError }
+  { result: Rendered } | { error: RenderError; line?: unknown }
 );
 
 function record(data: unknown): data is Record<string, unknown> {
@@ -24,6 +24,10 @@ function record(data: unknown): data is Record<string, unknown> {
 
 function validId(id: unknown): id is number {
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0;
+}
+
+export function isSourceLine(line: unknown, lineCount: number): line is number {
+  return validId(line) && line <= lineCount;
 }
 
 export function isRenderRequest(data: unknown): data is RenderRequest {
