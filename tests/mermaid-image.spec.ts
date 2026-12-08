@@ -1,0 +1,188 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const flowchart = 'flowchart LR\n  A[開始地点] --> B[確認済み]';
+const sequence = 'sequenceDiagram\n  participant A as 送信側\n  participant B as 受信側\n  A->>B: 確認メッセージ';
+
+async function download(page: Page, button: Locator, name: string) {
+  const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
+  expect(file.suggestedFilename()).toBe(name);
+  expect(await file.failure()).toBeNull();
+  return readFile(await file.path());
+}
+
+async function pngPixels(page: Page, png: Buffer) {
+  return page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = 'data:image/png;base64,' + base64;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d')!;
+    context.drawImage(image, 0, 0);
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let nonWhite = 0;
+    let opaque = true;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] !== 255 || data[i + 1] !== 255 || data[i + 2] !== 255) nonWhite++;
+      if (data[i + 3] !== 255) opaque = false;
+    }
+    return { width: canvas.width, height: canvas.height, nonWhite, opaque };
+  }, png.toString('base64'));
+}
+
+async function checkTextFits(page: Page, svg: string, labels: string[]) {
+  const measured = await page.evaluate(async ({ svg, labels }) => {
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const frame = document.createElement('iframe');
+    try {
+      const loaded = new Promise<void>((resolve) => { frame.onload = () => resolve(); });
+      frame.src = url;
+      document.body.append(frame);
+      await loaded;
+      const doc = frame.contentDocument!;
+      const bounds = doc.documentElement.getBoundingClientRect();
+      return labels.map((label) => {
+        const text = Array.from(doc.querySelectorAll('text')).find((item) => item.textContent?.includes(label));
+        const box = text?.getBoundingClientRect();
+        return !!box && box.width > 0 && box.height > 0 &&
+          box.left >= bounds.left - 1 && box.right <= bounds.right + 1 &&
+          box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1;
+      });
+    } finally {
+      frame.remove();
+      URL.revokeObjectURL(url);
+    }
+  }, { svg, labels });
+  expect(measured).toEqual(labels.map(() => true));
+}
+
+test('公開パスの直リンクから日本語ラベルの SVG と 1×・2× PNG を保存する', async ({ page }) => {
+  await page.goto('./?tool=mermaid-image');
+  await expect(page).toHaveURL(/\/web-toolbox\/\?tool=mermaid-image$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mermaid → 画像');
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Mermaid → 画像' })).toHaveAttribute('aria-current', 'page');
+  const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
+  const preview = page.getByRole('img', { name: 'Mermaid 図のプレビュー' });
+  const svgButton = page.getByRole('button', { name: 'SVG を保存' });
+  const pngButton = page.getByRole('button', { name: 'PNG を保存' });
+  const scale = page.getByRole('combobox', { name: 'PNG 倍率' });
+  await expect(scale).toHaveValue('1');
+  await expect(svgButton).toBeDisabled();
+  await input.fill(flowchart);
+  await expect(preview).toBeVisible();
+  const natural = await preview.evaluate(async (img: HTMLImageElement) => {
+    await img.decode();
+    return { width: img.naturalWidth, height: img.naturalHeight, src: img.src };
+  });
+  const columns = page.locator('.mermaid-columns > section');
+  const editorBox = (await columns.first().boundingBox())!;
+  const resultBox = (await columns.last().boundingBox())!;
+  expect(resultBox.x).toBeGreaterThanOrEqual(editorBox.x + editorBox.width);
+  expect(resultBox.y).toBe(editorBox.y);
+
+  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  expect(svg).toBe(await page.evaluate(async (url) => (await fetch(url)).text(), natural.src));
+  expect(svg).toMatch(/^<svg [\s\S]+<\/svg>$/);
+  expect(svg).toContain('開始地点');
+  expect(svg).toContain('確認済み');
+  expect(svg).not.toMatch(/<(?:script|foreignObject|image|a)\b|\son\w+=|(?:xlink:)?href=|url\((?!["']?#)/i);
+  await checkTextFits(page, svg, ['開始地点', '確認済み']);
+
+  const png1 = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+  expect(png1).toMatchObject({ width: natural.width, height: natural.height, opaque: true });
+  expect(png1.nonWhite).toBeGreaterThan(100);
+  await scale.selectOption('2');
+  const png2 = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+  expect(png2).toMatchObject({ width: png1.width * 2, height: png1.height * 2, opaque: true });
+  expect(png2.nonWhite).toBeGreaterThan(png1.nonWhite * 3);
+});
+
+test('320px のダーク表示で Markdown 内のシーケンス図を開き、編集時に保存を無効化する', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 850 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('./?tool=mermaid-image');
+  const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
+  const svgButton = page.getByRole('button', { name: 'SVG を保存' });
+  const pngButton = page.getByRole('button', { name: 'PNG を保存' });
+  await input.fill('~~~mermaid\n' + sequence + '\n~~~');
+  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  await checkTextFits(page, svg, ['送信側', '受信側', '確認メッセージ']);
+  const sections = page.locator('.mermaid-columns > section');
+  const editor = (await sections.first().boundingBox())!;
+  const result = (await sections.last().boundingBox())!;
+  expect(result.y).toBeGreaterThan(editor.y + editor.height);
+  const preview = (await page.getByRole('img', { name: 'Mermaid 図のプレビュー' }).boundingBox())!;
+  const button = (await pngButton.boundingBox())!;
+  expect(button.y).toBeGreaterThanOrEqual(preview.y + preview.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  await input.fill('flowchart TD\n A[ラベルが閉じていない');
+  await expect(svgButton).toBeDisabled();
+  await expect(pngButton).toBeDisabled();
+  await expect(page.getByRole('status')).toHaveText('Mermaid の構文を確認してください。');
+  await expect(page.locator('.mermaid-preview img')).not.toHaveAttribute('src');
+  await input.fill('flowchart TD\n' + Array.from({ length: 151 }, (_, i) => `A${i} --> A${i + 1}`).join('\n'));
+  await expect(page.getByRole('status')).toContainText('接続数は 150');
+  await expect(svgButton).toBeDisabled();
+  await input.fill(' '.repeat(12_001));
+  await expect(page.getByRole('status')).toContainText('12,000');
+  await input.fill('');
+  await expect(page.getByRole('status')).toHaveText('Mermaid 記法を入力してください。');
+});
+
+test('描画は遅延読み込みし、入力の外部リソース・設定と iframe の外部通信を遮断する', async ({ page }) => {
+  const requests: string[] = [];
+  const outside = 'https://mermaid-resource.example.test';
+  page.on('request', (request) => requests.push(request.url()));
+  const attemptedNetwork: string[] = [];
+  await page.route(outside + '/**', (route) => {
+    attemptedNetwork.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto('./');
+  expect(requests.every((url) => !url.includes('mermaid'))).toBe(true);
+  await page.locator('.tool-card[data-tool-id="mermaid-image"]').click();
+  const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
+  const status = page.getByRole('status');
+  for (const source of [
+    `flowchart TD\nA@{ img: "${outside}/shape.png" }`,
+    `flowchart TD\nA["<img src='${outside}/label.png'>"]`,
+    `flowchart TD\nA --> B\nclick A "${outside}/link"`,
+    `sequenceDiagram\nlinks A: {"docs": "${outside}/link"}`,
+    '---\nconfig:\n  htmlLabels: true\n---\n' + flowchart,
+    '%%{init: {"securityLevel":"loose"}}%%\n' + flowchart,
+    `flowchart TD\nclassDef custom fill:url(${outside}/style.svg)`,
+  ]) {
+    await input.fill(source);
+    await expect(status).toContainText('使用できません');
+    await expect(page.getByRole('button', { name: 'SVG を保存' })).toBeDisabled();
+  }
+
+  await input.fill(flowchart);
+  await expect(page.getByRole('img', { name: 'Mermaid 図のプレビュー' })).toBeVisible();
+  expect(requests.filter((url) => /^https?:/.test(url) && new URL(url).origin !== new URL(page.url()).origin)).toEqual([]);
+  const frame = page.frames().find((item) => item.url().endsWith('/web-toolbox/mermaid-renderer.html'))!;
+  const violations = await frame.evaluate(async (site) => {
+    const blocked = new Set<string>();
+    const observed = new Promise<string[]>((resolve) => {
+      document.addEventListener('securitypolicyviolation', (event) => {
+        blocked.add(event.effectiveDirective);
+        if (blocked.size === 3) resolve([...blocked].sort());
+      });
+    });
+    const image = document.createElement('img');
+    image.src = site + '/csp-image.png';
+    document.body.append(image);
+    void fetch(site + '/csp-connect').catch(() => {});
+    void new FontFace('CspProbe', `url(${site}/csp-font.woff2)`).load().catch(() => {});
+    return observed;
+  }, outside);
+  expect(violations).toEqual(['connect-src', 'font-src', 'img-src']);
+  // ChromiumではCSPによる遮断もrequestイベントに出るため、ネットワークへの到達はrouteで確認する。
+  expect(attemptedNetwork).toEqual([]);
+
+  await page.getByRole('link', { name: 'ホーム', exact: true }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+});

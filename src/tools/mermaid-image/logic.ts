@@ -1,0 +1,76 @@
+export const maxInputLength = 12_000;
+export const maxEdges = 150;
+export const maxSvgLength = 1_000_000;
+const maxSide = 4096;
+const maxPixels = 8_388_608;
+
+export const messages = {
+  empty: 'Mermaid 記法を入力してください。',
+  long: '入力は UTF-16 で 12,000 コード単位までです。',
+  fence: 'Mermaid コードフェンスは単独で、開始行と終了行を含めて入力してください。',
+  type: 'フローチャート（flowchart / graph）またはシーケンス図（sequenceDiagram）を入力してください。',
+  unsupported: '設定の上書き、クリック・リンク、HTML、カスタムスタイル、画像やアイコンの指定は使用できません。',
+  edges: 'フローチャートの接続数は 150 までです。',
+  syntax: 'Mermaid の構文を確認してください。',
+  dimensions: '図の寸法が上限（1 辺 4,096 px、合計 8,388,608 画素）を超えているか、取得できません。',
+  svg: 'SVG の大きさが上限の 100 万コード単位を超えています。',
+  renderer: '描画を完了できませんでした。別のツールに移動してから開き直すと再試行できます。',
+  png: 'PNG を作成できませんでした。',
+} as const;
+
+export function prepareInput(raw: string): string {
+  if (raw.length > maxInputLength) throw new Error(messages.long);
+  let source = raw.trim();
+  if (!source) throw new Error(messages.empty);
+
+  if (/^[`~]{3}/.test(source)) {
+    const [first, ...lines] = source.split(/\r?\n/);
+    const opening = /^(`{3,}|~{3,})[\t ]*mermaid[\t ]*$/i.exec(first ?? '')?.[1];
+    if (!opening) throw new Error(messages.fence);
+    const closing = new RegExp(`^[\\t ]*${opening[0]}{${opening.length},}[\\t ]*$`);
+    const closingIndex = lines.findIndex((line) => closing.test(line));
+    if (closingIndex < 0 || closingIndex !== lines.length - 1) throw new Error(messages.fence);
+    source = lines.slice(0, closingIndex).join('\n').trim();
+    if (!source) throw new Error(messages.empty);
+  }
+
+  if (/%%\s*\{|^[\t ]*---[\t ]*$/m.test(source)) throw new Error(messages.unsupported);
+  const code = source.replace(/^[\t ]*%%[^\r\n]*/gm, '').trim();
+  if (/(?:^|;)\s*(?:click|links?|properties|details|classDef|style|linkStyle)\s+|@\s*\{|\burl\s*\(|<\s*[!?/a-z]/im.test(code)) {
+    throw new Error(messages.unsupported);
+  }
+  if (!/^(?:flowchart|graph|sequenceDiagram)(?=\s|;|$)/.test(code)) throw new Error(messages.type);
+  return source;
+}
+
+export interface Dimensions {
+  width: number;
+  height: number;
+}
+
+export type Scale = 1 | 2;
+
+export function canvasDimensions(width: number, height: number, scale: Scale): Dimensions {
+  width *= scale;
+  height *= scale;
+  if (
+    !Number.isInteger(width) || !Number.isInteger(height) ||
+    width < 1 || height < 1 || width > maxSide || height > maxSide ||
+    width * height > maxPixels
+  ) {
+    throw new Error(messages.dimensions);
+  }
+  return { width, height };
+}
+
+export function readViewBox(viewBox: string | null): Dimensions & { x: number; y: number } {
+  const values = viewBox?.trim().split(/\s*,\s*|\s+/);
+  if (values?.length !== 4 || !values.every((value) => /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value))) {
+    throw new Error(messages.dimensions);
+  }
+  const [x = NaN, y = NaN, viewWidth = NaN, viewHeight = NaN] = values.map(Number);
+  if (![x, y, viewWidth, viewHeight].every(Number.isFinite) || viewWidth <= 0 || viewHeight <= 0) {
+    throw new Error(messages.dimensions);
+  }
+  return { x, y, ...canvasDimensions(Math.ceil(viewWidth), Math.ceil(viewHeight), 1) };
+}

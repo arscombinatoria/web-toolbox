@@ -34,6 +34,7 @@
     "jose": "^6.2.19",
     "lucide": "^1.87.0",
     "markdown-it": "15.0.3",
+    "mermaid": "12.4.1",
     "string-width": "9.0.0"
   }
 }

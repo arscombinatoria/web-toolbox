@@ -4,7 +4,7 @@
 
 ![Coverage](https://arscombinatoria.github.io/web-toolbox/coverage.svg)
 
-ブラウザで使える小さな便利ツール集です。IPアドレス確認、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、JST・UTC日時変換、画像変換を提供する、バックエンドを持たない静的SPAです。
+ブラウザで使える小さな便利ツール集です。IPアドレス確認、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
 
 トップページのカードやサイドバーからツールを選べます。ヘッダーの「Web Toolbox」またはメニューの「ホーム」からトップページに戻れます。個別URLへの直接アクセス、再読み込み、ブラウザの戻る・進むに対応しています。モバイルではヘッダーからメニューを開けます。
 
@@ -24,6 +24,7 @@
 | [JWTデバッガー](https://arscombinatoria.github.io/web-toolbox/?tool=jwt-debugger) | JWTのデコード、Claims・UTC/JST日時評価、HS256・RS256・ES256署名検証 |
 | [JST・UTC日時変換](https://arscombinatoria.github.io/web-toolbox/?tool=datetime) | JST・UTCの24時間対応表と日時変換 |
 | [画像変換](https://arscombinatoria.github.io/web-toolbox/?tool=image-converter) | 元画像・JPEG・PNG・AVIF・WebP・JPEG XLを比較し、出力サイズと非可逆出力の参考画質スコアを確認 |
+| [Mermaid → 画像](https://arscombinatoria.github.io/web-toolbox/?tool=mermaid-image) | Mermaidのフローチャート・シーケンス図をSVG・PNGで保存 |
 
 ## IPアドレス確認
 
@@ -147,6 +148,16 @@ MozJPEGは、公式4.1.5ソースからビルドしたエンコード専用Wasm�
 JPEG XLは、公式ソースからビルドしたlibjxl 0.13.0の単一スレッドSIMDエンコーダーを選択時に同一オリジンから取得します。 [JPEG XLの依存関係とライセンス](./public/licenses/jxl/NOTICE)
 
 JPEG 2000は、入出力に使うときだけOpenJPEGの単一スレッドWasmを同一オリジンから取得します。 [OpenJPEGの依存関係とライセンス](./public/licenses/openjpeg/DEPENDENCIES.txt)
+
+## Mermaid → 画像
+
+1. Mermaidのフローチャート（`flowchart` / `graph`）またはシーケンス図（`sequenceDiagram`）を入力します。単独のMarkdown Mermaidコードフェンスも貼り付けられます。
+2. 入力を確定すると約400ms後に、白背景のプレビューが表示されます。
+3. **SVG を保存**で `mermaid.svg`、**PNG を保存**で `mermaid.png` がダウンロードできます。PNG倍率の初期値は1×です。2×にすると幅と高さがそれぞれ2倍になります。
+
+入力はUTF-16で12,000コード単位まで、フローチャートは接続150本までです。画像は1辺4,096px、合計8,388,608画素までで、倍率適用後のPNGにも同じ上限が適用されます。SVGデータは100万コード単位までです。上限を超えたり、構文に誤りがあったりすると理由が表示されます。
+
+ラベルはSVGのテキストとして出力します。設定の上書き（frontmatter / directives）、クリック・リンク、HTML、カスタムスタイル、画像・アイコンを含む `@{…}` の拡張属性は利用できません。図の描画と書き出しはブラウザ内で完結し、入力や結果の送信・永続保存は行いません。
 
 ## 技術スタック・動作環境
 

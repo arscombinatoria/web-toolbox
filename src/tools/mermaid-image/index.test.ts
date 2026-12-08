@@ -1,0 +1,138 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { mount } from './index';
+import { messages } from './logic';
+import type { Rendered } from './protocol';
+
+const mocks = vi.hoisted(() => ({
+  render: vi.fn(),
+  disposeRenderer: vi.fn(),
+  makePng: vi.fn(),
+  save: vi.fn(),
+  disposeDownloads: vi.fn(),
+  createUrl: vi.fn(),
+  revokeUrl: vi.fn(),
+}));
+vi.mock('./renderer', () => ({
+  createRenderer: () => ({ render: mocks.render, dispose: mocks.disposeRenderer }),
+}));
+vi.mock('./export', () => ({
+  makePng: mocks.makePng,
+  createDownloads: () => ({ save: mocks.save, dispose: mocks.disposeDownloads }),
+}));
+
+const chart = 'flowchart TD\nA[開始] --> B[完了]';
+const drawing = { svg: '<svg />', width: 200, height: 100 };
+let dispose: () => void;
+
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.useFakeTimers();
+  vi.stubGlobal('URL', Object.assign(class extends URL {}, {
+    createObjectURL: mocks.createUrl,
+    revokeObjectURL: mocks.revokeUrl,
+  }));
+  mocks.createUrl.mockReturnValue('blob:test');
+});
+afterEach(() => {
+  dispose?.();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
+function open() {
+  const container = document.createElement('div');
+  dispose = mount(container);
+  const input = container.querySelector('textarea')!;
+  return {
+    input,
+    edit(value: string) {
+      input.value = value;
+      input.dispatchEvent(new InputEvent('input'));
+    },
+    svg: container.querySelector<HTMLButtonElement>('[data-svg]')!,
+    png: container.querySelector<HTMLButtonElement>('[data-png]')!,
+    scale: container.querySelector('select')!,
+    status: container.querySelector('[role="status"]')!,
+    image: container.querySelector('img')!,
+  };
+}
+
+it('IME を待ち、入力確定から 400ms 後に最新の図を描画する', async () => {
+  mocks.render.mockResolvedValue(drawing);
+  const ui = open();
+  expect(ui.status.textContent).toBe(messages.empty);
+  ui.input.dispatchEvent(new CompositionEvent('compositionstart'));
+  ui.edit(chart);
+  await vi.advanceTimersByTimeAsync(500);
+  expect(mocks.render).not.toHaveBeenCalled();
+  expect(ui.svg.disabled).toBe(true);
+  ui.input.dispatchEvent(new CompositionEvent('compositionend'));
+  await vi.advanceTimersByTimeAsync(399);
+  expect(mocks.render).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(mocks.render).toHaveBeenCalledOnce();
+  expect(ui.svg.disabled).toBe(false);
+  expect(ui.png.disabled).toBe(false);
+});
+
+it('古い描画が遅れて完了しても最新の図・プレビュー URL を置き換えない', async () => {
+  const older = deferred<Rendered>();
+  mocks.render.mockReturnValueOnce(older.promise).mockResolvedValueOnce(drawing);
+  const ui = open();
+  ui.edit(chart);
+  await vi.advanceTimersByTimeAsync(400);
+  ui.edit(chart + '\nB --> C');
+  expect(ui.svg.disabled).toBe(true);
+  expect(mocks.render.mock.calls[0]?.[1].aborted).toBe(true);
+  await vi.advanceTimersByTimeAsync(400);
+  older.resolve({ ...drawing, width: 25 });
+  await Promise.resolve();
+  expect(ui.status.textContent).toBe('200 × 100 px');
+  expect(mocks.createUrl).toHaveBeenCalledOnce();
+  ui.edit('');
+  expect(ui.image.hasAttribute('src')).toBe(false);
+  expect(ui.svg.disabled).toBe(true);
+  expect(ui.png.disabled).toBe(true);
+  expect(mocks.revokeUrl).toHaveBeenCalledExactlyOnceWith('blob:test');
+});
+
+it('編集中・倍率変更・離脱の PNG を保存せず、新しい描画の状態を保持する', async () => {
+  mocks.render.mockResolvedValue(drawing);
+  const attempts = Array.from({ length: 3 }, () => deferred<Blob>());
+  for (const attempt of attempts) mocks.makePng.mockReturnValueOnce(attempt.promise);
+  const ui = open();
+  ui.edit(chart);
+  await vi.advanceTimersByTimeAsync(400);
+  ui.png.click();
+  expect(ui.png.disabled).toBe(true);
+  expect(ui.svg.disabled).toBe(false);
+  ui.scale.value = '2';
+  ui.scale.dispatchEvent(new Event('change'));
+  expect(mocks.makePng.mock.calls[0]?.[3].aborted).toBe(true);
+  ui.png.click();
+  attempts[0]!.resolve(new Blob());
+  await Promise.resolve();
+  expect(ui.png.disabled).toBe(true);
+
+  ui.edit(chart + '\nB --> C');
+  attempts[1]!.resolve(new Blob());
+  expect(ui.svg.disabled).toBe(true);
+  await vi.advanceTimersByTimeAsync(400);
+  expect(ui.png.disabled).toBe(false);
+  ui.png.click();
+  dispose();
+  expect(mocks.makePng.mock.calls[2]?.[3].aborted).toBe(true);
+  attempts[2]!.resolve(new Blob());
+  await Promise.resolve();
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect(mocks.disposeRenderer).toHaveBeenCalledOnce();
+  expect(mocks.disposeDownloads).toHaveBeenCalledOnce();
+  expect(mocks.revokeUrl).toHaveBeenCalledTimes(2);
+});

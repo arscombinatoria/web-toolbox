@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ArrowLeftRight, Clock, createElement, Globe, Image, Search, ShieldCheck, Table, Workflow } from 'lucide';
+import { ArrowLeftRight, Clock, createElement, Globe, Image, ImageDown, Search, ShieldCheck, Table, Workflow } from 'lucide';
 import { expect, it, vi } from 'vitest';
 import { tools } from '../registry';
 import { mountHome } from './home';
@@ -14,6 +14,7 @@ it('Registry順の名前・説明・URLと装飾アイコンでカードを生�
     ['jwt-debugger', ShieldCheck],
     ['datetime', Clock],
     ['image-converter', Image],
+    ['mermaid-image', ImageDown],
   ]);
   const loads = tools.map(tool => vi.spyOn(tool, 'load'));
   const container = document.createElement('div');
