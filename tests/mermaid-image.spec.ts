@@ -90,7 +90,8 @@ for (const viewportWidth of [1280, 320]) {
       await expect(previewSize.locator('option:checked')).toHaveText('原寸（100%）');
       await expect(scale).toHaveValue('2');
       const actualBox = (await image.boundingBox())!;
-      expect({ width: actualBox.width, height: actualBox.height }).toEqual(natural);
+      expect(actualBox.width).toBeCloseTo(natural.width);
+      expect(actualBox.height).toBeCloseTo(natural.height);
       const geometry = () => preview.evaluate((box) => {
         const image = box.querySelector('img')!;
         const rect = box.getBoundingClientRect();
@@ -120,9 +121,10 @@ for (const viewportWidth of [1280, 320]) {
 
       await preview.evaluate((box) => { box.scrollTo(box.scrollWidth, box.scrollHeight); });
       const end = await geometry();
-      expect(end.left).toBe(start.maxLeft);
-      expect(end.top).toBe(start.maxTop);
-      expect(horizontal ? end.endX : end.endY).toBeCloseTo(0, 0);
+      // scrollWidth and clientWidth round to integers, while offsets can be fractional.
+      expect(Math.abs(end.left - start.maxLeft)).toBeLessThanOrEqual(1);
+      expect(Math.abs(end.top - start.maxTop)).toBeLessThanOrEqual(1);
+      expect(Math.abs(horizontal ? end.endX : end.endY)).toBeLessThanOrEqual(1);
 
       expect(await download(page, svgButton, 'mermaid.svg')).toEqual(fitSvg);
       expect(await pngPixels(page, await download(page, pngButton, 'mermaid.png'))).toEqual(fitPng);
