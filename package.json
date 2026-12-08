@@ -31,7 +31,7 @@
     "@jsquash/avif": "2.1.1",
     "@jsquash/oxipng": "2.3.0",
     "exceljs-community": "5.2.3",
-    "jose": "^6.2.19",
+    "jose": "^6.3.0",
     "lucide": "^1.87.0",
     "markdown-it": "15.0.3",
     "mermaid": "12.4.1",
