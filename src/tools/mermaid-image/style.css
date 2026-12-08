@@ -29,7 +29,7 @@
   background: var(--page);
 }
 .mermaid-preview img { display: block; max-width: 100%; height: auto; }
-.mermaid-preview.is-actual-size { display: block; }
+.mermaid-preview.is-actual-size { display: block; place-items: start; }
 .mermaid-preview.is-actual-size img { max-width: none; }
 .mermaid-preview img[hidden] { display: none; }
 .mermaid-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
