@@ -129,9 +129,9 @@ export function mount(container: HTMLElement): () => void {
       status.textContent = '文字の確定を待っています…';
       return;
     }
-    let source: string;
+    const source = input.value;
     try {
-      source = prepareInput(input.value);
+      prepareInput(source);
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : messages.renderer;
       return;
