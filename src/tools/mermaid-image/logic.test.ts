@@ -22,10 +22,26 @@ describe('Mermaid 入力', () => {
     'flowchart TD; A-->B; click A "https://example.test/"',
     'flowchart TD\nA@{ img: "https://example.test/" }',
     'flowchart TD\nA["<img src=x>"]',
-    'flowchart TD\nclassDef a fill:red',
+    'flowchart TD\nclassDef a fill:url(https://example.test/image.svg)',
+    'flowchart TD\nstyle A background:red',
+    'flowchart TD\nstyle A fill:red; click A "https://example.test/"',
+    'flowchart TD\nclassDef a fill:red}path{stroke:blue',
+    'flowchart TD\nclassDef a stroke-width:calc(2px)',
+    'flowchart TD\nstyle A fill:re<br/>d',
+    'flowchart TD\nA["before<br id=x>after"]',
+    'flowchart TD\nA["before<br/><img src=x>after"]',
+    'sequenceDiagram\nA->>B: a<br/>b',
+    'flowchart TD\nlinkStyle 0 stroke:red',
     'sequenceDiagram\nlinks A: {"X":"https://example.test/"}',
   ])('サポート外の機能を拒否する: %s', (value) => {
     expect(() => prepareInput(value)).toThrow(messages.unsupported);
+  });
+
+  it('フローチャートの属性なし改行と基本の装飾は、行を変えず描画へ渡す', () => {
+    const styled = 'flowchart TD\r\n  A["一<br>二<br/>三<BR />四"] --> B\r\n' +
+      '  classDef accent fill:#3b6cb7,stroke:#284b82,stroke-width:1.5px,color:white\r\n' +
+      '  class A accent\r\n  style B fill:transparent, stroke:none, stroke-width:0;';
+    expect(prepareInput(styled)).toBe(styled);
   });
 
   it('空、図の種類、UTF-16 コード単位の上限を検証する', () => {

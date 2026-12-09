@@ -21,14 +21,15 @@ export function mount(container: HTMLElement): () => void {
     <div class="mermaid-columns">
       <section>
         <label for="mermaid-source">Mermaid 記法</label>
-        <p id="mermaid-help">対応：フローチャート／シーケンス図、主な非対応：HTML・クリック／リンク・スタイル指定</p>
+        <p id="mermaid-help">対応：フローチャート／シーケンス図。フローチャートでは改行と基本の装飾も使えます。</p>
         <textarea id="mermaid-source" aria-describedby="mermaid-help" spellcheck="false"
           autocapitalize="off" autocomplete="off" placeholder="flowchart TD&#10;  A[開始] --> B[完了]"></textarea>
         <button type="button" class="mermaid-sample">サンプルを入れる</button>
         <details class="mermaid-support">
           <summary>対応範囲</summary>
           <p>フローチャート（<code>flowchart</code> / <code>graph</code>）とシーケンス図（<code>sequenceDiagram</code>）に対応します。単独の Markdown Mermaid コードフェンスも貼り付けられます。</p>
-          <p>設定の上書き（frontmatter / init）、HTML、クリック・リンク、カスタムスタイル、画像・アイコンなどの拡張属性は使用できません。</p>
+          <p>フローチャートでは属性なしの <code>&lt;br&gt;</code> と、行単位の <code>classDef</code> / <code>style</code> による色・線幅（px）を使用できます。</p>
+          <p>設定の上書き（frontmatter / init）、改行以外のHTML、クリック・リンク、その他のスタイル、画像・アイコンなどの拡張属性は使用できません。</p>
         </details>
       </section>
       <section>
