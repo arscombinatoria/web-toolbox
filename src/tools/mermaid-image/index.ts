@@ -12,6 +12,14 @@ function formatDimensions({ width, height }: Dimensions): string {
   return `${width} × ${height} px`;
 }
 
+function downloadFilename(format: 'svg' | 'png'): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const date = String(now.getFullYear()).padStart(4, '0') + pad(now.getMonth() + 1) + pad(now.getDate());
+  const time = pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+  return 'mermaid-' + date + '-' + time + '.' + format;
+}
+
 export function mount(container: HTMLElement): () => void {
   const view = document.createElement('div');
   view.className = 'mermaid-tool';
@@ -159,12 +167,13 @@ export function mount(container: HTMLElement): () => void {
 
   async function savePng() {
     if (!current || pngWork || pngButton.disabled) return;
+    const filename = downloadFilename('png');
     const job = new AbortController();
     pngWork = job;
     updateActions();
     try {
       const png = await makePng(current.blob, current, selectedScale(), job.signal);
-      if (!job.signal.aborted) downloads.save(png, 'mermaid.png');
+      if (!job.signal.aborted) downloads.save(png, filename);
     } catch {
       if (!job.signal.aborted) {
         pngWork = undefined;
@@ -203,7 +212,7 @@ export function mount(container: HTMLElement): () => void {
     preview.scrollTop = 0;
   }, events);
   svgButton.addEventListener('click', () => {
-    if (current) downloads.save(current.blob, 'mermaid.svg');
+    if (current) downloads.save(current.blob, downloadFilename('svg'));
   }, events);
   pngButton.addEventListener('click', () => { void savePng(); }, events);
   edit();

@@ -96,6 +96,29 @@ it('原寸表示の切り替えはプレビューだけに適用し、枠内の�
   expect(mocks.save).toHaveBeenCalledOnce();
 });
 
+it('SVG・PNGは保存操作時のローカル日時で命名し、PNGの変換時間は含めない', async () => {
+  mocks.render.mockResolvedValue(drawing);
+  const encoded = deferred<Blob>();
+  mocks.makePng.mockReturnValue(encoded.promise);
+  const ui = open();
+  vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 55));
+  ui.edit(chart);
+  await vi.advanceTimersByTimeAsync(400);
+
+  vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 59, 500));
+  ui.svg.click();
+  ui.png.click();
+  expect(mocks.save).toHaveBeenCalledExactlyOnceWith(expect.any(Blob), 'mermaid-20261231-235959.svg');
+
+  vi.setSystemTime(new Date(2027, 0, 1, 0, 0, 1));
+  const png = new Blob();
+  encoded.resolve(png);
+  await Promise.resolve();
+  expect(mocks.save).toHaveBeenNthCalledWith(2, png, 'mermaid-20261231-235959.png');
+  ui.svg.click();
+  expect(mocks.save).toHaveBeenNthCalledWith(3, expect.any(Blob), 'mermaid-20270101-000001.svg');
+});
+
 it('IME を待ち、入力確定から 400ms 後に最新の図を描画する', async () => {
   mocks.render.mockResolvedValue(drawing);
   const ui = open();
