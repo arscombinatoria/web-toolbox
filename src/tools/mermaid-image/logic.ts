@@ -9,7 +9,7 @@ export const messages = {
   long: '入力は UTF-16 で 12,000 コード単位までです。',
   fence: 'Mermaid コードフェンスは単独で、開始行と終了行を含めて入力してください。',
   type: 'フローチャート（flowchart / graph）またはシーケンス図（sequenceDiagram）を入力してください。',
-  unsupported: '設定の上書き、クリック・リンク、HTML、カスタムスタイル、画像やアイコンの指定は使用できません。',
+  unsupported: '設定の上書き、クリック・リンク、改行以外のHTML、非対応のスタイル、画像やアイコンの指定は使用できません。',
   edges: 'フローチャートの接続数は 150 までです。',
   syntax: 'Mermaid の構文を確認してください。',
   dimensions: '図の寸法が上限（1 辺 4,096 px、合計 8,388,608 画素）を超えているか、取得できません。',
@@ -17,6 +17,20 @@ export const messages = {
   renderer: '描画を完了できませんでした。別のツールに移動してから開き直すと再試行できます。',
   png: 'PNG を作成できませんでした。',
 } as const;
+
+// Only statically validated presentation values may reach Mermaid's style parser.
+function isBasicFlowchartStyle(declarations: string): boolean {
+  return declarations.split(',').every((declaration) => {
+    const pair = /^([a-z-]+)[\t ]*:[\t ]*([^\r\n]+)$/.exec(declaration.trim());
+    if (!pair) return false;
+    const [, property, value = ''] = pair;
+    if (property === 'stroke-width') {
+      return /^(?:0|\d{1,3}(?:\.\d{1,3})?px)$/.test(value);
+    }
+    return (property === 'fill' || property === 'stroke' || property === 'color') &&
+      /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+)$/i.test(value);
+  });
+}
 
 export function sourceLineCount(text: string): number {
   return (text.match(/\r\n|[\r\n]/g)?.length ?? 0) + 1;
@@ -49,7 +63,15 @@ export function prepareInputWithLineOffset(raw: string): { source: string; lineO
 
   if (/%%\s*\{|^[\t ]*---[\t ]*$/m.test(source)) throw new Error(messages.unsupported);
   const code = source.replace(/^[\t ]*%%[^\r\n]*/gm, '').trim();
-  if (/(?:^|;)\s*(?:click|links?|properties|details|classDef|style|linkStyle)\s+|@\s*\{|\burl\s*\(|<\s*[!?/a-z]/im.test(code)) {
+  let checked = code;
+  if (/^(?:flowchart|graph)(?=\s|;|$)/.test(code)) {
+    // Mermaid renders a bare break with SVG text when HTML labels are disabled.
+    // Exempt only the exact tag, and only during validation: preserve source and line positions.
+    checked = checked.replace(/^[\t ]*(?:classDef|style)[\t ]+[\w-]+[\t ]+([^;\r\n]+);?[\t ]*$/gm,
+      (line, declarations: string) => isBasicFlowchartStyle(declarations) ? '' : line);
+    checked = checked.replace(/<br[\t ]*\/?>/gi, '');
+  }
+  if (/(?:^|;)\s*(?:click|links?|properties|details|classDef|style|linkStyle)\s+|@\s*\{|\burl\s*\(|<\s*[!?/a-z]/im.test(checked)) {
     throw new Error(messages.unsupported);
   }
   if (!/^(?:flowchart|graph|sequenceDiagram)(?=\s|;|$)/.test(code)) throw new Error(messages.type);

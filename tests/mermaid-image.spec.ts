@@ -178,6 +178,38 @@ test('公開パスの直リンクから日本語ラベルの SVG と 1×・2× P
   expect(png2.nonWhite).toBeGreaterThan(png1.nonWhite * 3);
 });
 
+test('入れ子のフローチャートで改行・基本装飾を保ってSVGとPNGを出力する', async ({ page }) => {
+  await page.goto('./?tool=mermaid-image');
+  const source = [
+    'flowchart TD',
+    '  subgraph All["全体"]',
+    '    subgraph Group["グループ"]',
+    '      A["一行目<br/>二行目"]',
+    '    end',
+    '    B["完了"]',
+    '    Group --> B',
+    '  end',
+    '  classDef accent fill:#3b6cb7,stroke:#284b82,stroke-width:1.5px,color:#ffffff',
+    '  class A accent',
+    '  style Group fill:#dce6f7,stroke:#4a6fa5,stroke-width:1px',
+  ].join('\n');
+  await page.getByRole('textbox', { name: 'Mermaid 記法' }).fill(source);
+  const svgButton = page.getByRole('button', { name: 'SVG を保存' });
+  await expect(svgButton).toBeEnabled();
+  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  expect(svg).not.toMatch(/<foreignObject|<br\b/i);
+  const lines = await page.evaluate((markup: string) => {
+    const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
+    const matching = [...doc.querySelectorAll('tspan')].filter(el => el.children.length === 0);
+    return matching.map(el => el.textContent?.trim());
+  }, svg);
+  expect(lines).toEqual(expect.arrayContaining(['一行目', '二行目']));
+  expect(svg).toMatch(/#3b6cb7|rgb\(59,\s*108,\s*183\)/i);
+  expect(svg).toMatch(/#dce6f7|rgb\(220,\s*230,\s*247\)/i);
+  const png = await pngPixels(page, await download(page, page.getByRole('button', { name: 'PNG を保存' }), 'mermaid.png'));
+  expect(png.nonWhite).toBeGreaterThan(100);
+});
+
 test('320px のダーク表示で Markdown 内のシーケンス図を開き、編集時に保存を無効化する', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 850 });
   await page.emulateMedia({ colorScheme: 'dark' });
