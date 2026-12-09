@@ -4,9 +4,9 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 const flowchart = 'flowchart LR\n  A[開始地点] --> B[確認済み]';
 const sequence = 'sequenceDiagram\n  participant A as 送信側\n  participant B as 受信側\n  A->>B: 確認メッセージ';
 
-async function download(page: Page, button: Locator, name: string) {
+async function download(page: Page, button: Locator, format: 'svg' | 'png') {
   const [file] = await Promise.all([page.waitForEvent('download'), button.click()]);
-  expect(file.suggestedFilename()).toBe(name);
+  expect(file.suggestedFilename()).toMatch(new RegExp('^mermaid-\\d{8}-\\d{6}\\.' + format + '$'));
   expect(await file.failure()).toBeNull();
   return readFile(await file.path());
 }
@@ -82,8 +82,8 @@ for (const viewportWidth of [1280, 320]) {
       if (direction === 'LR') expect((await image.boundingBox())!.width).toBeLessThan(natural.width);
 
       await scale.selectOption('2');
-      const fitSvg = await download(page, svgButton, 'mermaid.svg');
-      const fitPng = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+      const fitSvg = await download(page, svgButton, 'svg');
+      const fitPng = await pngPixels(page, await download(page, pngButton, 'png'));
       expect(fitPng).toMatchObject({ width: natural.width * 2, height: natural.height * 2 });
 
       await previewSize.selectOption('actual');
@@ -126,8 +126,8 @@ for (const viewportWidth of [1280, 320]) {
       expect(Math.abs(end.top - start.maxTop)).toBeLessThanOrEqual(1);
       expect(Math.abs(horizontal ? end.endX : end.endY)).toBeLessThanOrEqual(1);
 
-      expect(await download(page, svgButton, 'mermaid.svg')).toEqual(fitSvg);
-      expect(await pngPixels(page, await download(page, pngButton, 'mermaid.png'))).toEqual(fitPng);
+      expect(await download(page, svgButton, 'svg')).toEqual(fitSvg);
+      expect(await pngPixels(page, await download(page, pngButton, 'png'))).toEqual(fitPng);
       await previewSize.selectOption('fit');
       const fit = await geometry();
       expect(fit.left).toBe(0);
@@ -161,7 +161,7 @@ test('公開パスの直リンクから日本語ラベルの SVG と 1×・2× P
   expect(resultBox.x).toBeGreaterThanOrEqual(editorBox.x + editorBox.width);
   expect(resultBox.y).toBe(editorBox.y);
 
-  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   expect(svg).toBe(await page.evaluate(async (url) => (await fetch(url)).text(), natural.src));
   expect(svg).toMatch(/^<svg [\s\S]+<\/svg>$/);
   expect(svg).toContain('開始地点');
@@ -169,11 +169,11 @@ test('公開パスの直リンクから日本語ラベルの SVG と 1×・2× P
   expect(svg).not.toMatch(/<(?:script|foreignObject|image|a)\b|\son\w+=|(?:xlink:)?href=|url\((?!["']?#)/i);
   await checkTextFits(page, svg, ['開始地点', '確認済み']);
 
-  const png1 = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+  const png1 = await pngPixels(page, await download(page, pngButton, 'png'));
   expect(png1).toMatchObject({ width: natural.width, height: natural.height, opaque: true });
   expect(png1.nonWhite).toBeGreaterThan(100);
   await scale.selectOption('2');
-  const png2 = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+  const png2 = await pngPixels(page, await download(page, pngButton, 'png'));
   expect(png2).toMatchObject({ width: png1.width * 2, height: png1.height * 2, opaque: true });
   expect(png2.nonWhite).toBeGreaterThan(png1.nonWhite * 3);
 });
@@ -196,7 +196,7 @@ test('入れ子のフローチャートで改行・基本装飾を保ってSVG�
   await page.getByRole('textbox', { name: 'Mermaid 記法' }).fill(source);
   const svgButton = page.getByRole('button', { name: 'SVG を保存' });
   await expect(svgButton).toBeEnabled();
-  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   expect(svg).not.toMatch(/<foreignObject|<br\b/i);
   const lines = await page.evaluate((markup: string) => {
     const doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
@@ -206,7 +206,7 @@ test('入れ子のフローチャートで改行・基本装飾を保ってSVG�
   expect(lines).toEqual(expect.arrayContaining(['一行目', '二行目']));
   expect(svg).toMatch(/#3b6cb7|rgb\(59,\s*108,\s*183\)/i);
   expect(svg).toMatch(/#dce6f7|rgb\(220,\s*230,\s*247\)/i);
-  const png = await pngPixels(page, await download(page, page.getByRole('button', { name: 'PNG を保存' }), 'mermaid.png'));
+  const png = await pngPixels(page, await download(page, page.getByRole('button', { name: 'PNG を保存' }), 'png'));
   expect(png.nonWhite).toBeGreaterThan(100);
 });
 
@@ -219,7 +219,7 @@ test('320px のダーク表示で Markdown 内のシーケンス図を開き、�
   const pngButton = page.getByRole('button', { name: 'PNG を保存' });
   await expect(page.getByRole('button', { name: 'サンプルを入れる' }).locator('svg')).toHaveCount(0);
   await input.fill('~~~mermaid\n' + sequence + '\n~~~');
-  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   await checkTextFits(page, svg, ['送信側', '受信側', '確認メッセージ']);
   const sections = page.locator('.mermaid-columns > section');
   const editor = (await sections.first().boundingBox())!;
@@ -364,13 +364,13 @@ test('空欄にサンプルを入れ、倍率別の表示寸法とダウンロ�
   await expect(input).toBeFocused();
   await expect(input).toHaveValue(/flowchart TD.*受付/s);
   await expect(sample).toHaveCount(0);
-  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   expect(svg).toContain('内容を確認');
-  const { width, height } = await pngPixels(page, await download(page, pngButton, 'mermaid.png'));
+  const { width, height } = await pngPixels(page, await download(page, pngButton, 'png'));
   await expect(status).toHaveText(`SVG: ${width} × ${height} px / PNG (1×): ${width} × ${height} px`);
   await page.getByRole('combobox', { name: 'PNG 倍率' }).selectOption('2');
   await expect(status).toHaveText(`SVG: ${width} × ${height} px / PNG (2×): ${width * 2} × ${height * 2} px`);
-  expect(await pngPixels(page, await download(page, pngButton, 'mermaid.png')))
+  expect(await pngPixels(page, await download(page, pngButton, 'png')))
     .toMatchObject({ width: width * 2, height: height * 2 });
   await input.clear();
   await expect(sample).toBeVisible();
@@ -394,7 +394,7 @@ test('2× PNG の寸法上限を超えても SVG をダウンロードできる'
   await expect(page.getByRole('status')).toHaveText(
     `SVG: ${width} × ${height} px / PNG (2×): ${width * 2} × ${height * 2} px。この倍率では PNG の寸法上限を超えます。`,
   );
-  const svg = (await download(page, svgButton, 'mermaid.svg')).toString('utf8');
+  const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   expect(svg).toContain(`width="${width}"`);
   await page.getByRole('combobox', { name: 'PNG 倍率' }).selectOption('1');
   await expect(pngButton).toBeEnabled();
