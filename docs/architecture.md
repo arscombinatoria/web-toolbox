@@ -866,9 +866,11 @@ Node.jsは26 LTSを使用し、[.nvmrc](../.nvmrc)の`26`と[package.json](../pa
 
 [.github/workflows/ci-pages.yml](../.github/workflows/ci-pages.yml)はPRと`main`へのpushで起動します。`.nvmrc`に従うNode.jsとnpmキャッシュを使い、`unit`と`build`を独立して実行します。`unit`は`npm run test:coverage`と`npm run test:badge`、`build`は型チェックを含む`npm run build`を担当します。buildは一度だけ行います。
 
-`e2e`はbuild完了後に開始し、`build-dist`を展開してVite previewから配信します。シャード分割とWorker数は[CI workflow](../.github/workflows/ci-pages.yml)の設定に従い、`fullyParallel`による自動分割を使います。Chromiumの全対象とFirefoxの既定対象、retry・flaky test・reporter設定はPlaywright設定に従います。各シャードの失敗は集約されます。
+`e2e`はbuild完了後に開始し、`build-dist`を展開してVite previewから配信します。シャード分割とWorker数は[CI workflow](../.github/workflows/ci-pages.yml)の設定に従い、`fullyParallel`による自動分割を使います。Chromiumの全対象とFirefoxの既定対象、retry・flaky test・reporter設定はPlaywright設定に従います。各シャードの失敗は集約されます。PRでは常に全E2Eを行います。main pushでも既定は全E2Eです。
 
-`ci`は`unit`・`build`・`e2e`の結果を常に集約し、すべてがsuccessの場合だけ成功します。PRではこの集約判定だけを行います。`main`へのpushで全検証が成功した場合は、`build-dist`と`coverage-summary`を受け取り、Node.js標準ライブラリだけでカバレッジSVGを生成し、既存のPages Actionで成果物をアップロードします。いずれかの検証、成果物転送、バッジ生成、Pages成果物アップロードが失敗すると`ci`は成功せず、deployは実行されません。
+`ci`は`unit`・`build`が成功し、そのイベントで走るべきブラウザ検証が成功した場合だけ通ります。一方のブラウザ検証ジョブが意図どおりスキップされても、もう一方の失敗・中止・意図しないスキップは成功扱いしません。PRではこの集約判定だけを行います。`main`へのpushで全検証が成功した場合は、`build-dist`と`coverage-summary`を受け取り、Node.js標準ライブラリだけでカバレッジSVGを生成し、既存のPages Actionで成果物をアップロードします。いずれかの検証、成果物転送、バッジ生成、Pages成果物アップロードが失敗すると`ci`は成功せず、deployは実行されません。
+
+`main`で公開前のブラウザ検証を軽くする場合は、先にPRによる変更を必須にし、最新の`main`と合流した結果に対する`ci`の成功を必須に設定します。管理者などの迂回も許可しません。その状態で Actions のリポジトリ変数 `PAGES_SMOKE_ONLY` を `true` にすると、main pushだけ、同じ`build-dist`に対して Chromium で `tests/pages-smoke.spec.ts` を実行します。公開パスのホーム・直リンク・Mermaidの遅延読込と描画を確認するもので、両ブラウザの全E2Eは引き続きPR側で行います。変数が未設定または`true`以外なら従来どおり全E2Eです。変数を有効にした状態で保護を弱めないでください。切り戻すには変数を削除します。
 
 `build-dist`と、main push時だけ作る`coverage-summary`は保持期間1日の中間成果物です。再実行時に期限切れなら必要な上流ジョブも再実行し、成果物を作り直してください。PRではカバレッジ成果物、SVG生成、Pages成果物、デプロイを行いません。
 
@@ -878,7 +880,7 @@ Node.jsは26 LTSを使用し、[.nvmrc](../.nvmrc)の`26`と[package.json](../pa
 
 数値の欠損、数値以外、非有限値、0〜100の範囲外、不正JSONや読み取り失敗はエラーとし、CLIを失敗終了させます。計測値の補完は行いません。`generate-coverage-badge.test.mjs`が表示・色境界・不正値・ファイル入出力とCLI失敗を検証します。
 
-SVGはE2E成功後に生成してPages成果物に含め、READMEが公開SVGを参照します。ローカル生成もカバレッジ計測とビルドの後に行います。`coverage/`と`dist/`はGit管理対象外です。外部バッジサービスや追加トークン・権限は使用しません。
+SVGは公開前の検証成功後に生成してPages成果物に含め、READMEが公開SVGを参照します。ローカル生成もカバレッジ計測とビルドの後に行います。`coverage/`と`dist/`はGit管理対象外です。外部バッジサービスや追加トークン・権限は使用しません。
 
 ### 配信パス・権限・公開条件
 
