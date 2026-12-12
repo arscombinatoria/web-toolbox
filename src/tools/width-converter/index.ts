@@ -28,13 +28,19 @@ export function mount(container: HTMLElement): () => void {
       </div>
     </fieldset>
     <div class="width-editors">
-      <div><div class="width-field-label"><label for="width-input">入力</label><span id="width-input-count" class="width-count">0文字 / 0行</span></div>
+      <div>
+        <div class="width-editor-heading">
+          <div class="width-field-label"><label for="width-input">入力</label><span id="width-input-count" class="width-count">0文字 / 0行</span></div>
+          <button type="button" data-clear>入力をクリア</button>
+        </div>
         <textarea id="width-input" rows="8" spellcheck="false" aria-describedby="width-input-count width-privacy"></textarea>
-        <button type="button" data-clear>入力をクリア</button>
       </div>
-      <div><div class="width-field-label"><label for="width-output">変換結果</label><span id="width-output-count" class="width-count">0文字 / 0行</span></div>
+      <div>
+        <div class="width-editor-heading">
+          <div class="width-field-label"><label for="width-output">変換結果</label><span id="width-output-count" class="width-count">0文字 / 0行</span></div>
+          <button type="button" data-copy>結果をコピー</button>
+        </div>
         <textarea id="width-output" rows="8" readonly spellcheck="false" aria-describedby="width-output-count width-copy-help"></textarea>
-        <button type="button" data-copy>結果をコピー</button>
         <p id="width-copy-help">結果は選択して手動でもコピーできます。</p>
       </div>
     </div>

@@ -28,15 +28,21 @@ export function mount(container: HTMLElement): () => void {
       <p data-padding-warning hidden>列幅調整用の空白が追加されます。Excelへ再変換する際に、追加された空白がセルの内容として残る場合があります。</p>
     </fieldset>
     <div class="table-editors">
-      <div><label for="table-input">入力</label>
+      <div>
+        <div class="table-editor-heading">
+          <label for="table-input">入力</label>
+          <button type="button" data-clear>入力をクリア</button>
+        </div>
         <p id="table-input-help"></p>
         <textarea id="table-input" rows="8" spellcheck="false" aria-describedby="table-input-help table-error"></textarea>
-        <button type="button" data-clear>入力をクリア</button>
       </div>
-      <div><label for="table-output">変換結果</label>
+      <div>
+        <div class="table-editor-heading">
+          <label for="table-output">変換結果</label>
+          <button type="button" data-copy>結果をコピー</button>
+        </div>
         <p id="table-output-help"></p>
         <textarea id="table-output" rows="8" readonly spellcheck="false" aria-describedby="table-output-help"></textarea>
-        <button type="button" data-copy>結果をコピー</button>
         <button type="button" data-download>Excelをダウンロード</button>
       </div>
     </div>
