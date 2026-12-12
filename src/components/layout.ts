@@ -1,5 +1,5 @@
 import { House } from 'lucide';
-import { categories, tools } from '../registry';
+import { toolGroups } from '../registry';
 import { homeUrl, toolUrl } from '../router';
 import { createIcon } from './icon';
 
@@ -36,12 +36,12 @@ export function createLayout(root: HTMLElement) {
   home.dataset.home = '';
   home.append(createIcon(House), 'ホーム');
   nav.append(home);
-  for (const category of categories) {
+  for (const category of toolGroups) {
     const group = document.createElement('section');
     const title = document.createElement('h3');
     title.textContent = category.name;
     const list = document.createElement('ul');
-    for (const tool of tools.filter((entry) => entry.category === category.id)) {
+    for (const tool of category.tools) {
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = toolUrl(tool.id).href;

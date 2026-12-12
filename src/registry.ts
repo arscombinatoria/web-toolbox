@@ -78,6 +78,13 @@ export const tools: readonly ToolDefinition[] = [
   },
 ];
 
+export const toolGroups = categories
+  .map(category => ({
+    ...category,
+    tools: tools.filter(tool => tool.category === category.id),
+  }))
+  .filter(group => group.tools.length > 0);
+
 export const defaultToolId = 'ip-address';
 
 export function findTool(id: string): ToolDefinition | undefined {

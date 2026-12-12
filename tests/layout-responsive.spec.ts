@@ -1,7 +1,7 @@
 import { expect, test } from './fixtures';
 
 const pages = [
-  { id: null, name: 'Web Toolbox' },
+  { id: null, name: 'ツールを選ぶ' },
   { id: 'ip-address', name: 'IPアドレス確認' },
   { id: 'rdap-lookup', name: 'IP登録情報検索' },
   { id: 'width-converter', name: '全角・半角変換' },

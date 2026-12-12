@@ -6,7 +6,7 @@ test.use({ timezoneId: 'America/Los_Angeles' });
 test('スモーク: ホームからの遷移・履歴・直接URLの再読み込み', async ({ page }) => {
   await page.goto('./');
   const heading = page.getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
   await page.locator('.tool-card[data-tool-id="width-converter"]').click();
   await expect(heading).toHaveText('全角・半角変換');
   await expect(page.getByRole('navigation').getByRole('link', { name: '全角・半角変換', exact: true }))
@@ -15,11 +15,11 @@ test('スモーク: ホームからの遷移・履歴・直接URLの再読み込
   await page.reload();
   await expect(heading).toHaveText('全角・半角変換');
   await page.goBack();
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
   await page.goForward();
   await expect(heading).toHaveText('全角・半角変換');
   await page.getByRole('link', { name: 'ホーム', exact: true }).click();
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
 });
 
 test('スモーク: IPv4・IPv6の表示と再取得', async ({ page }) => {

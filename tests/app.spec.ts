@@ -3,13 +3,13 @@ import { expect, test } from './fixtures';
 test('ホームのカード・選択状態・URL・履歴・再読み込みが本番サブパスで動く', async ({ page }) => {
   await page.goto('./?keep=yes');
   const heading = page.getByRole('heading', { level: 1 });
-  const cardIcons = page.locator('.tool-card h2 > svg');
+  const cardIcons = page.locator('.tool-card h3 > svg');
   const home = page.getByRole('link', { name: 'ホーム', exact: true });
   const brand = page.getByRole('link', { name: 'Web Toolbox', exact: true });
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
   await expect(page).toHaveTitle('Web Toolbox');
-  await expect(page.locator('.home').getByText('日々の作業を、少し手軽に。', { exact: true })).toBeVisible();
-  await expect(page.getByText('ブラウザで使える、小さな便利ツール集です。', { exact: true })).toBeVisible();
+  await expect(page.locator('.home h2')).toHaveText(['ネットワーク', 'テキスト・データ', '日時', '画像']);
+  await expect(page.locator('.home h2')).toHaveText(await page.locator('.sidebar-slot nav h3').allTextContents());
   await expect(page.locator('.tool-card')).toHaveCount(9);
   await expect(cardIcons).toHaveCount(9);
   await expect(home.locator('svg')).toBeVisible();
@@ -30,7 +30,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
     await expect(home).not.toHaveAttribute('aria-current');
     await expect(page).toHaveURL(/keep=yes&tool=/);
     await brand.click();
-    await expect(heading).toHaveText('Web Toolbox');
+    await expect(heading).toHaveText('ツールを選ぶ');
     await expect(heading).toBeFocused();
     await expect(page).toHaveURL(/\/web-toolbox\/\?keep=yes$/);
     await expect(home).toHaveAttribute('aria-current', 'page');
@@ -42,15 +42,15 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   const copyIcon = page.getByRole('button', { name: 'JST日時をコピー', exact: true }).locator('svg');
   await expect(copyIcon).toBeVisible();
   await page.goForward();
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
   await page.reload();
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
   await expect(cardIcons).toHaveCount(9);
   await page.goBack();
   await expect(heading).toHaveText('日時・UTC変換');
   await expect(copyIcon).toBeVisible();
   await home.locator('svg').click();
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
 });
 
 for (const id of ['ip-address', 'rdap-lookup', 'width-converter', 'markdown-table', 'regex-visualizer', 'datetime']) {
@@ -103,7 +103,7 @@ test('ストレージへのアクセスが拒否されても起動できる', as
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });
   });
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Web Toolbox');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ツールを選ぶ');
   await page.getByRole('combobox', { name: 'テーマ' }).selectOption('dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
@@ -151,7 +151,7 @@ test('モバイルメニューの開閉・フォーカス・選択・デスク�
   await expect(dialog.getByRole('link', { name: '日時・UTC変換', exact: true })).toHaveAttribute('aria-current', 'page');
   await dialog.getByRole('link', { name: 'ホーム', exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Web Toolbox');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ツールを選ぶ');
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await menu.click();
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -181,14 +181,14 @@ test('ロード中にホームへ戻っても古いツールが画面・タイ�
     await expect(page).toHaveTitle('全角・半角変換 | Web Toolbox');
     await page.getByRole('link', { name: 'ホーム', exact: true }).click();
     const heading = page.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveText('Web Toolbox');
+    await expect(heading).toHaveText('ツールを選ぶ');
     await expect(heading).toBeFocused();
     const theme = page.getByRole('combobox', { name: 'テーマ' });
     await theme.focus();
     release();
     // 同じモジュールの評価完了を待ち、旧ロードの完了前に検証が終わるのを防ぐ。
     await page.evaluate(url => import(url), moduleUrl);
-    await expect(heading).toHaveText('Web Toolbox');
+    await expect(heading).toHaveText('ツールを選ぶ');
     await expect(page).toHaveTitle('Web Toolbox');
     await expect(theme).toBeFocused();
     await expect(page.locator('.tool-content')).not.toHaveAttribute('aria-busy');
@@ -246,7 +246,7 @@ for (const width of [1280, 390, 320]) {
       await page.getByRole('combobox', { name: 'テーマ' }).selectOption(theme);
       const cards = page.locator('.tool-card');
       for (const card of await cards.all()) {
-        const icon = card.locator('h2 > svg');
+        const icon = card.locator('h3 > svg');
         await expect(icon).toBeVisible();
         await expect(icon).toHaveCSS('width', '22px');
         expect(await icon.evaluate(element => {
