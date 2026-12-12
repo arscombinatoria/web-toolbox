@@ -104,7 +104,7 @@ test('画面遷移・再読み込み・履歴で入力は復元せず、ホー�
   await page.getByRole('textbox', { name: '入力', exact: true }).fill('Ａ');
   await expect(page.getByRole('textbox', { name: '変換結果' })).toHaveValue('A');
   await page.goBack(); await expect(input).toHaveValue(sample);
-  await page.goBack(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('Web Toolbox');
+  await page.goBack(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('ツールを選ぶ');
   await page.goForward(); await expect(input).toHaveValue(sample);
 });
 

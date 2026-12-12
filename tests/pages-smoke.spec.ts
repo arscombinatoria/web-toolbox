@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('配布用のサブパスでホーム・直リンク・代表ツールの描画が動く', async ({ page }) => {
   await page.goto('./');
   const heading = page.getByRole('heading', { level: 1 });
-  await expect(heading).toHaveText('Web Toolbox');
+  await expect(heading).toHaveText('ツールを選ぶ');
   const card = page.locator('.tool-card[data-tool-id="mermaid-image"]');
   await expect(card).toBeVisible();
 
