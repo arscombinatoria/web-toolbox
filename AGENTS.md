@@ -44,3 +44,9 @@ GitHub Pagesで公開するバックエンドのない静的SPAです。利用�
 ## 文書と完了報告
 
 実装との矛盾は実挙動を確認して依頼範囲内で直し、範囲外なら報告する。完了時は変更内容、重要な判断、検証結果、未実施項目、残る問題を簡潔に伝える。
+
+## デザイン監査
+
+監査を依頼されたときは [DESIGN.md](DESIGN.md) を基準に、[Impeccable](.agents/skills/impeccable/SKILL.md) の `$impeccable audit` で実装を、`$impeccable critique` で使いやすさを確認します。広い画面と狭い画面、ライトとダークで確認し、再現条件、利用者への影響、優先度、修正規模を報告します。未確認の項目は区別し、監査だけの依頼ではファイルを変更しません。
+
+フォームや操作部品のコードレビューには [Web Design Guidelines](.agents/skills/web-design-guidelines/SKILL.md) も使い、対象ファイルと行番号を示します。
