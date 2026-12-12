@@ -1,4 +1,4 @@
-import { Check, CircleAlert, CircleCheck, CircleDashed, CircleX, Copy, LoaderCircle, ShieldCheck, Trash2, TriangleAlert } from 'lucide';
+import { Check, CircleAlert, CircleCheck, CircleDashed, CircleX, Copy, Info, LoaderCircle, ShieldCheck, Trash2, TriangleAlert } from 'lucide';
 import { createIcon, setIconMessage } from '../../components/icon';
 import { findTool } from '../../registry';
 import { analyzeClaims, decodeJwt, MAX_BYTES } from './logic';
@@ -30,6 +30,7 @@ export function mount(container: HTMLElement): () => void {
         <h2 id="jwt-source-title">Encoded JWT</h2>
         <label for="jwt-input">JWT入力</label><textarea id="jwt-input" rows="5" spellcheck="false" autocomplete="off" aria-describedby="jwt-privacy jwt-sample"></textarea>
         <p class="jwt-decode-state" data-decode-state="empty"><span data-decode-icon aria-hidden="true"></span><span data-decode-label>未入力</span></p>
+        <span class="jwt-signature-summary" data-signature-summary hidden></span>
         <button type="button" data-clear>入力をクリア</button>
         <p id="jwt-sample">初回表示には署名検証を試せるサンプルJWTとデモ用Secretを設定しています。デモ用Secretは公開された学習用キーであり、実際の認証システムでは使用できません。</p>
         <p role="alert" data-error></p>
@@ -78,8 +79,13 @@ export function mount(container: HTMLElement): () => void {
   const verify = query<HTMLButtonElement>('[data-verify]');
   const result = query<HTMLElement>('[data-verification-status]');
   const decodeState = query<HTMLElement>('[data-decode-state]');
+  const summary = query<HTMLElement>('[data-signature-summary]');
   const setVerificationState = (state: VerificationState, detail = '') => {
     const presentation = verificationPresentation[state];
+    summary.hidden = decodeState.dataset.decodeState !== 'success';
+    summary.textContent = state === 'match' || state === 'mismatch'
+      ? presentation.label
+      : `署名${presentation.label}`;
     const badge = document.createElement('p');
     badge.className = 'jwt-verification-badge';
     badge.dataset.state = state;
@@ -181,7 +187,7 @@ export function mount(container: HTMLElement): () => void {
         decoded = decodeJwt(input.value);
         decodeState.dataset.decodeState = 'success';
         query('[data-decode-label]').textContent = 'デコード済み';
-        query('[data-decode-icon]').replaceChildren(createIcon(Check));
+        query('[data-decode-icon]').replaceChildren(createIcon(Info));
         header.value = decoded.headerJson;
         payload.value = decoded.payloadJson;
         signature.value = decoded.signature;
