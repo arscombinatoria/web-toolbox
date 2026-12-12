@@ -59,7 +59,8 @@ web-toolbox/
     generate-coverage-badge.mjs
     generate-coverage-badge.test.mjs
   docs/architecture.md
-  .github/workflows/ci-pages.yml
+  .github/workflows/ci.yml
+  .github/workflows/deploy.yml
 ```
 
 各ツールの`index.ts`はDOM・イベント・非同期処理の状態を、`style.css`はツール固有の表示を担当します。IP確認の`api.ts`は通信とレスポンス検証、他ツールの`logic.ts`はDOMに依存しない変換処理を担当します。Markdown表の`xlsx.ts`はファイル生成専用です。`public/favicon.svg`はタブ用アイコンとして配信します。
@@ -864,15 +865,13 @@ Firefoxの対象は[playwright.config.ts](../playwright.config.ts)の`testMatch`
 
 Node.jsは26 LTSを使用し、[.nvmrc](../.nvmrc)の`26`と[package.json](../package.json)の`engines: 26.x`でローカル・CIのメジャーバージョンを揃えます。`build`は`npm run typecheck && vite build`で、`typecheck`は`tsc --noEmit`です。
 
-[.github/workflows/ci-pages.yml](../.github/workflows/ci-pages.yml)はPRと`main`へのpushで起動します。`.nvmrc`に従うNode.jsとnpmキャッシュを使い、`unit`と`build`を独立して実行します。`unit`は`npm run test:coverage`と`npm run test:badge`、`build`は型チェックを含む`npm run build`を担当します。buildは一度だけ行います。
+[CI](../.github/workflows/ci.yml)はPRで起動します。`unit`でカバレッジ付き単体テストとバッジ生成テストを実行し、並行して`build`で型チェックとビルドを行います。
 
-`e2e`はbuild完了後に開始し、`build-dist`を展開してVite previewから配信します。シャード分割とWorker数は[CI workflow](../.github/workflows/ci-pages.yml)の設定に従い、`fullyParallel`による自動分割を使います。Chromiumの全対象とFirefoxの既定対象、retry・flaky test・reporter設定はPlaywright設定に従います。各シャードの失敗は集約されます。PRでは常に全E2Eを行います。main pushでも既定は全E2Eです。
+`e2e`の各シャードは`build-dist`を展開し、Vite previewで全E2Eの担当分を実行します。`tests/pages-smoke.spec.ts`もここでホーム・直リンク・Mermaidの描画を検証します。中間成果物の保持期間は1日です。期限切れ時はビルドから再実行してください。
 
-`ci`は`unit`・`build`が成功し、そのイベントで走るべきブラウザ検証が成功した場合だけ通ります。一方のブラウザ検証ジョブが意図どおりスキップされても、もう一方の失敗・中止・意図しないスキップは成功扱いしません。PRではこの集約判定だけを行います。`main`へのpushで全検証が成功した場合は、`build-dist`と`coverage-summary`を受け取り、Node.js標準ライブラリだけでカバレッジSVGを生成し、既存のPages Actionで成果物をアップロードします。いずれかの検証、成果物転送、バッジ生成、Pages成果物アップロードが失敗すると`ci`は成功せず、deployは実行されません。
+必須チェック`ci`は`unit`・`build`・`e2e`がすべて成功した場合だけ通ります。最新の`main`に追従したPRでの`ci`成功を必須とし、保護ルールの迂回を許可しない運用を前提にします。
 
-`main`で公開前のブラウザ検証を軽くする場合は、先にPRによる変更を必須にし、最新の`main`と合流した結果に対する`ci`の成功を必須に設定します。管理者などの迂回も許可しません。その状態で Actions のリポジトリ変数 `PAGES_SMOKE_ONLY` を `true` にすると、main pushだけ、同じ`build-dist`に対して Chromium で `tests/pages-smoke.spec.ts` を実行します。公開パスのホーム・直リンク・Mermaidの遅延読込と描画を確認するもので、両ブラウザの全E2Eは引き続きPR側で行います。変数が未設定または`true`以外なら従来どおり全E2Eです。変数を有効にした状態で保護を弱めないでください。切り戻すには変数を削除します。
-
-`build-dist`と、main push時だけ作る`coverage-summary`は保持期間1日の中間成果物です。再実行時に期限切れなら必要な上流ジョブも再実行し、成果物を作り直してください。PRではカバレッジ成果物、SVG生成、Pages成果物、デプロイを行いません。
+[Deploy Pages](../.github/workflows/deploy.yml)は`main`へのpushで起動します。同じジョブで型チェックとビルドを行い、公開バッジ用に単体テストでカバレッジを再計測し、SVGを生成してPages成果物をアップロードします。ブラウザテストは実行しません。
 
 ### カバレッジバッジ
 
@@ -886,7 +885,7 @@ SVGは公開前の検証成功後に生成してPages成果物に含め、README
 
 [vite.config.ts](../vite.config.ts)の`base`は`/web-toolbox/`です。公開先は`https://arscombinatoria.github.io/web-toolbox/`を前提とします。ツール選択はクエリ方式なので、GitHub PagesのSPAフォールバックや独自404は不要です。Viteがimportしたアセット・遅延チャンクのパスを生成し、画面リンクは現在のパスを保持します。公開パスやカスタムドメインを変更する場合は、ViteのbaseとPlaywrightの配信パスを見直す必要があります。
 
-デプロイジョブは`main`へのpushに限り、CI成功後にGitHub公式Pages Actionsで`dist/`を`github-pages` environmentへ公開します。ActionsはコミットSHAに固定しています。ワークフローの基本権限は`contents: read`で、デプロイジョブのみに`pages: write`と`id-token: write`を付与します。
+デプロイジョブは`main`へのpushに限り、Pages成果物のアップロード成功後にGitHub公式Pages Actionsで`dist/`を`github-pages` environmentへ公開します。ActionsはコミットSHAに固定しています。ワークフローの基本権限は`contents: read`で、デプロイジョブのみに`pages: write`と`id-token: write`を付与します。
 
 ワークフローのconcurrencyはworkflow名とrefの組み合わせで、PRの古い実行だけをキャンセルします。デプロイジョブは別途`pages`グループで直列化し、実行中のデプロイをキャンセルしません。リポジトリのPages Source・Actions許可・environment制限の設定手順はREADMEを参照してください。設定ファイルやローカルテストだけでは公開成功を確定できず、マージ後のActionsと公開URLで確認します。
 

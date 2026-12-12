@@ -233,10 +233,10 @@ npm run preview
 1. リポジトリの **Settings → Pages → Build and deployment → Source** を **GitHub Actions** に設定してください。
 2. **Settings → Actions → General** で、GitHub Actionsとワークフローで使用する公式Actionsの実行を許可してください。
 3. `github-pages` environmentに承認・ブランチ制限がある場合は、`main`からのデプロイを許可してください。
-4. PRのCI結果を確認して`main`へマージしてください。`main`へのpushでは、カバレッジ付き単体テスト・バッジ生成テスト・型チェックを含むビルド・E2Eの成功後、カバレッジSVGを含む`dist/`を公開します。PRでは検証のみ行い、公開しません。
-5. Actionsの **CI and Pages** と[公開サイト](https://arscombinatoria.github.io/web-toolbox/)で結果を確認してください。
+4. 最新の`main`に追従したPRで必須チェック`ci`の成功を確認してマージしてください。PRで単体テスト、バッジ生成テスト、ビルド、全E2Eを実行します。
+5. `main`へのpushで **Deploy Pages** がビルドとカバレッジ計測を行い、バッジを含む`dist/`を公開します。Actionsと[公開サイト](https://arscombinatoria.github.io/web-toolbox/)で結果を確認してください。
 
-設定は[CIワークフロー](.github/workflows/ci-pages.yml)を参照してください。Viteの`base`は`/web-toolbox/`です。リポジトリ名や公開パスを変更する場合は、`vite.config.ts`とPlaywrightの配信パスを見直してください。ツール選択はクエリ方式のため、独自のSPA用404は不要です。
+設定は[CI](.github/workflows/ci.yml)と[Deploy Pages](.github/workflows/deploy.yml)を参照してください。Viteの`base`は`/web-toolbox/`です。リポジトリ名や公開パスを変更する場合は、`vite.config.ts`とPlaywrightの配信パスを見直してください。ツール選択はクエリ方式のため、独自のSPA用404は不要です。
 
 ## ツールの追加方法
 
