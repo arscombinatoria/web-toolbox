@@ -32,7 +32,8 @@
 .jwt-verification-detail { max-width: 100%; overflow-wrap: anywhere; }
 .jwt-decode-state, .jwt-verification-badge { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; max-width: 100%; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: 999px; background: var(--surface, var(--page)); color: var(--muted); }
 .jwt-decode-state { margin: var(--space-2) 0; }
-.jwt-decode-state[data-decode-state="success"] { color: var(--jwt-green); border-color: currentColor; background: color-mix(in srgb, currentColor 10%, var(--surface)); }
+.jwt-signature-summary { margin-inline: var(--space-1); white-space: nowrap; }
+.jwt-decode-state[data-decode-state="success"] { color: var(--accent); border-color: currentColor; background: color-mix(in srgb, currentColor 10%, var(--surface)); }
 .jwt-decode-state[data-decode-state="error"] { color: var(--jwt-red); border-color: currentColor; background: color-mix(in srgb, currentColor 10%, var(--surface)); }
 .jwt-verification-badge[data-state="idle"] { color: var(--muted); }
 .jwt-verification-badge[data-state="pending"] { color: var(--jwt-blue); background: color-mix(in srgb, currentColor 10%, var(--surface)); }
