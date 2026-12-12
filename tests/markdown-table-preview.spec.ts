@@ -121,15 +121,16 @@ test('危険なHTMLとURLはテキスト表示し、プレビュー上限でも�
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);
 });
 
-test('320pxの両テーマで長い・横長のプレビューをスクロールできる', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('./?tool=markdown-table');
-  const input = page.getByRole('textbox', { name: '入力', exact: true });
-  const headers = Array.from({ length: 10 }, (_, index) => `header${index}`);
-  const row = Array.from({ length: 10 }, () => 'long value '.repeat(8));
-  await input.fill(`| ${headers.join(' | ')} |\n| ${headers.map(() => '---').join(' | ')} |\n| ${row.join(' | ')} |`);
-  const scroll = page.getByRole('region', { name: '表のスクロール領域' });
-  for (const theme of ['light', 'dark']) {
+// 前のテーマで始まったキー操作のスクロールが次の検証に残らないよう、ページを分ける。
+for (const theme of ['light', 'dark']) {
+  test(`320pxの${theme}で長い・横長のプレビューをスクロールできる`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('./?tool=markdown-table');
+    const input = page.getByRole('textbox', { name: '入力', exact: true });
+    const headers = Array.from({ length: 10 }, (_, index) => `header${index}`);
+    const row = Array.from({ length: 10 }, () => 'long value '.repeat(8));
+    await input.fill(`| ${headers.join(' | ')} |\n| ${headers.map(() => '---').join(' | ')} |\n| ${row.join(' | ')} |`);
+    const scroll = page.getByRole('region', { name: '表のスクロール領域' });
     await page.getByRole('combobox', { name: 'テーマ' }).selectOption(theme);
     await expect(scroll).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -137,10 +138,10 @@ test('320pxの両テーマで長い・横長のプレビューをスクロール
     expect(overflow).toBe(true);
     await scroll.focus();
     await expect(scroll).toBeFocused();
-    await scroll.evaluate(element => { element.scrollLeft = 0; });
+    expect(await scroll.evaluate(element => element.scrollLeft)).toBe(0);
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => scroll.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
-  }
-});
+  });
+}
