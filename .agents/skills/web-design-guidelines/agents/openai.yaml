@@ -1,0 +1,4 @@
+
+# Local change: require explicit invocation.
+policy:
+  allow_implicit_invocation: false
