@@ -1,0 +1,4 @@
+[data-feedback=success] { color: var(--success); }
+[data-feedback=error] { color: var(--danger); }
+[data-feedback=warning] { color: var(--warning); }
+.ui-badge { display: inline-block; margin-inline-start: .75rem; padding: .125rem .5rem; border-radius: 1rem; background: var(--accent-soft); color: var(--accent); font-size: .8125rem; }

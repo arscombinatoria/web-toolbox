@@ -26,14 +26,14 @@ export function mount(container: HTMLElement, initialIp?: string): () => void {
     <p class="rdap-note">検索対象IPと接続元IPが外部のRDAPサービス（RDAP.orgと転送先）へ伝わります。入力・結果はURLや永続ストレージに保存しません。</p>
     <p class="rdap-note">自分のIP確認では、選択したipifyサービスへ接続元IPを送信します。この確認はボタンを押したときだけ行います。</p>
     <form novalidate><label for="rdap-ip">IPアドレス（IPv4・IPv6）</label>
-      <div class="rdap-actions"><input id="rdap-ip" type="text" placeholder="例：8.8.8.8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="rdap-error"><button type="submit" data-search>検索</button><button type="button" data-clear>クリア</button></div>
-      <div class="rdap-actions"><button type="button" data-own-ip="4">自分のIPv4</button><button type="button" data-own-ip="6">自分のIPv6</button></div>
+      <div class="rdap-actions"><input id="rdap-ip" type="text" placeholder="例：8.8.8.8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="rdap-error" class="ui-input"><button type="submit" data-search class="ui-button ui-button--primary">検索</button><button type="button" data-clear class="ui-button ui-button--ghost">クリア</button></div>
+      <div class="rdap-actions"><button type="button" data-own-ip="4" class="ui-button">自分のIPv4</button><button type="button" data-own-ip="6" class="ui-button">自分のIPv6</button></div>
     </form>
     <p data-ip-status role="status" aria-atomic="true"></p>
     <p data-status role="status" aria-atomic="true"></p>
     <p id="rdap-error" role="alert"></p><p data-fallback hidden></p>
     <div class="rdap-actions rdap-result-actions" data-result-actions hidden>
-      <button type="button" data-copy-result>結果をコピー</button><button type="button" data-copy-json>JSONをコピー</button><button type="button" data-save-json>JSONを保存</button>
+      <button type="button" data-copy-result class="ui-button">結果をコピー</button><button type="button" data-copy-json class="ui-button">JSONをコピー</button><button type="button" data-save-json class="ui-button">JSONを保存</button>
       <p data-copy-status role="status" aria-atomic="true"></p>
     </div>
     <div data-result hidden></div>

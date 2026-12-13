@@ -1,4 +1,5 @@
-import { Check, CircleAlert, Copy } from 'lucide';
+import { bindCopyButtons } from '../../components/copy-button';
+import { CircleAlert, Copy } from 'lucide';
 import { createIcon, setIconMessage } from '../../components/icon';
 import { findTool } from '../../registry';
 import { convert, formatDateTime, hourTable, toInstant, type Zone } from './logic';
@@ -16,10 +17,10 @@ export function mount(container: HTMLElement): () => void {
     <section aria-labelledby="datetime-detail-title"><h2 id="datetime-detail-title" tabindex="-1">日時の詳細変換</h2>
       <p id="datetime-help" class="datetime-help">日付はYYYY-MM-DD（0001〜9999年）、時刻はHH:mm:ss（24時間制）で入力してください。時刻はHH:mmも受け付け、秒を00として扱います。JSTはUTC+09:00固定です。うるう秒は非対応です。</p>
       <div class="datetime-controls">
-        <label for="datetime-zone">入力タイムゾーン<select id="datetime-zone"><option>JST</option><option>UTC</option></select></label>
-        <label for="datetime-date">詳細の日付<input id="datetime-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-help datetime-error"></label>
-        <label for="datetime-time">詳細の時刻<input id="datetime-time" type="text" placeholder="HH:mm:ss" autocomplete="off" spellcheck="false" aria-describedby="datetime-help datetime-error"></label>
-      </div><button type="button" data-now>現在時刻を入力</button>
+        <label for="datetime-zone">入力タイムゾーン<select id="datetime-zone" class="ui-select"><option>JST</option><option>UTC</option></select></label>
+        <label for="datetime-date">詳細の日付<input id="datetime-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-help datetime-error" class="ui-input"></label>
+        <label for="datetime-time">詳細の時刻<input id="datetime-time" type="text" placeholder="HH:mm:ss" autocomplete="off" spellcheck="false" aria-describedby="datetime-help datetime-error" class="ui-input"></label>
+      </div><button type="button" data-now class="ui-button">現在時刻を入力</button>
       <p id="datetime-error" role="alert"></p><div class="datetime-results"></div>
       <p role="status" aria-atomic="true"></p>
       <p class="datetime-help">ISO 8601・Unix timeは出力専用です。結果は選択して手動コピーできます。入力・結果は外部送信・保存しません。</p>
@@ -28,14 +29,14 @@ export function mount(container: HTMLElement): () => void {
   tableSection.setAttribute('aria-labelledby', 'datetime-table-title');
   tableSection.innerHTML = `
     <h2 id="datetime-table-title">JST ↔ UTC 24時間対応表</h2>
-    <div class="datetime-controls"><label for="datetime-table-date">対応表の日付（JST）<input id="datetime-table-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-table-help datetime-table-error"></label><button type="button" data-today>今日へ戻る</button></div>
+    <div class="datetime-controls"><label for="datetime-table-date">対応表の日付（JST）<input id="datetime-table-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-table-help datetime-table-error" class="ui-input"></label><button type="button" data-today class="ui-button ui-button--ghost">今日へ戻る</button></div>
     <p id="datetime-table-help" class="datetime-help">日付はYYYY-MM-DDで入力してください。時刻を選ぶと上の詳細変換欄に反映します。</p>
     <p id="datetime-table-error" role="alert"></p>
     <div class="datetime-tables">
       <table><caption>JST 00:00〜11:00</caption><thead><tr><th scope="col">JST</th><th scope="col">UTC</th><th scope="col">日付</th></tr></thead><tbody></tbody></table>
       <table><caption>JST 12:00〜23:00</caption><thead><tr><th scope="col">JST</th><th scope="col">UTC</th><th scope="col">日付</th></tr></thead><tbody></tbody></table>
     </div>
-    <button type="button" data-back-to-detail>詳細変換欄へ戻る</button>`;
+    <button type="button" data-back-to-detail class="ui-button">詳細変換欄へ戻る</button>`;
   view.append(tableSection);
   const get = <T extends Element = HTMLElement>(selector: string) => view.querySelector<T>(selector)!;
   const tool = findTool('datetime')!;
@@ -49,8 +50,7 @@ export function mount(container: HTMLElement): () => void {
   const error = get('#datetime-error');
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
-  let disposed = false;
-  let revision = 0;
+
   let selected: number | null = null;
   const outputs = (['jst', 'utc', 'iso', 'seconds', 'milliseconds'] as const).map((key, i) => {
     const labelText = ['JST日時', 'UTC日時', 'ISO 8601', 'Unix time（秒）', 'Unix time（ミリ秒）'][i]!;
@@ -58,23 +58,16 @@ export function mount(container: HTMLElement): () => void {
     const label = document.createElement('label');
     label.textContent = labelText; label.htmlFor = `datetime-${key}`;
     const output = document.createElement('input');
-    output.id = label.htmlFor; output.readOnly = true;
+    output.className = 'ui-input'; output.id = label.htmlFor; output.readOnly = true;
     const copy = document.createElement('button');
-    copy.type = 'button'; copy.textContent = 'コピー'; copy.setAttribute('aria-label', `${labelText}をコピー`);
+    copy.className = 'ui-button'; copy.type = 'button'; copy.textContent = 'コピー'; copy.setAttribute('aria-label', `${labelText}をコピー`);
     copy.prepend(createIcon(Copy));
-    copy.addEventListener('click', async () => {
-      const current = revision;
-      status.textContent = ''; copy.disabled = true;
-      try {
-        await navigator.clipboard.writeText(output.value);
-        if (!disposed && current === revision) setIconMessage(status, Check, `${labelText}をコピーしました。`);
-      } catch {
-        if (!disposed && current === revision) setIconMessage(status, CircleAlert, 'コピーできませんでした。結果を選択して手動でコピーしてください。');
-      } finally { if (!disposed) copy.disabled = !output.value; }
-    }, options);
     row.append(label, output, copy); get('.datetime-results').append(row);
     return { key, output, copy };
   });
+  const clipboard = bindCopyButtons(status, outputs.map(({ copy, output }) => ({
+    button: copy, getText: () => output.value, success: copy.getAttribute('aria-label') + 'しました。',
+  })), 'コピーできませんでした。結果を選択して手動でコピーしてください。');
   const highlight = () => {
     const now = formatDateTime(Date.now(), 'JST');
     for (const row of view.querySelectorAll<HTMLTableRowElement>('.datetime-tables tbody tr')) {
@@ -86,12 +79,13 @@ export function mount(container: HTMLElement): () => void {
     }
   };
   const updateDetail = () => {
-    revision++; status.textContent = ''; error.textContent = ''; selected = null;
+    error.textContent = ''; selected = null;
     let result: ReturnType<typeof convert> | undefined;
     try { selected = toInstant(date.value, time.value, zone.value as Zone); result = convert(selected); }
     catch (cause) { setIconMessage(error, CircleAlert, (cause as Error).message); }
     date.setAttribute('aria-invalid', String(!result)); time.setAttribute('aria-invalid', String(!result));
-    for (const { key, output, copy } of outputs) { output.value = result?.[key] ?? ''; copy.disabled = !result; }
+    for (const { key, output } of outputs) output.value = result?.[key] ?? '';
+    clipboard.invalidate();
     highlight();
   };
   const renderTable = () => {
@@ -126,7 +120,12 @@ export function mount(container: HTMLElement): () => void {
     heading.scrollIntoView({ behavior: 'auto', block: 'start' });
   }, options);
   const clock = () => {
-    for (const z of ['JST', 'UTC'] as const) get(`[data-now-${z.toLowerCase()}]`).textContent = formatDateTime(Date.now(), z).slice(0, -3);
+    for (const z of ['JST', 'UTC'] as const) {
+      const value = formatDateTime(Date.now(), z);
+      const time = document.createElement('strong');
+      time.textContent = value.slice(11, 16);
+      get(`[data-now-${z.toLowerCase()}]`).replaceChildren(value.slice(0, 11), time);
+    }
     highlight();
   };
   const fillNow = () => {
@@ -142,5 +141,5 @@ export function mount(container: HTMLElement): () => void {
   document.addEventListener('visibilitychange', visible, options);
   container.append(view); today(); fillNow(); clock();
   const timer = setInterval(clock, 60000);
-  return () => { disposed = true; clearInterval(timer); listeners.abort(); view.remove(); };
+  return () => { clipboard.dispose(); clearInterval(timer); listeners.abort(); view.remove(); };
 }

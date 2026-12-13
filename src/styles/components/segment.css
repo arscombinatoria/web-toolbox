@@ -1,0 +1,34 @@
+.tool-content fieldset.ui-segment { margin: var(--space-xl) 0; padding: 0; min-width: 0; border: none; }
+.ui-segment legend { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.ui-segment__options {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: .25rem;
+  background: var(--surface-subtle);
+  border-radius: var(--radius);
+  gap: .25rem;
+}
+.ui-segment__options label {
+  position: relative;
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  min-height: var(--control-touch);
+  border-radius: var(--radius-md);
+  font-size: var(--font-sm);
+  padding: .375rem clamp(.5rem, 2cqi, 1.25rem);
+  text-align: center;
+  color: var(--muted);
+}
+.ui-segment__options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ui-segment__options label:has(:checked) {
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: 0 1px 4px #0f172a1a, inset 0 -2px var(--accent);
+}
+.ui-segment__options label:has(:focus-visible) { outline: 2px solid var(--accent); }
+@media (forced-colors: active) {
+  .ui-segment__options label:has(:checked) { border-bottom: 3px solid Highlight; }
+}

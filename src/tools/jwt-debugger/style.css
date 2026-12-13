@@ -33,7 +33,7 @@
 .jwt-decode-state, .jwt-verification-badge { display: inline-flex; align-items: center; gap: var(--space-1); width: fit-content; max-width: 100%; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: 999px; background: var(--surface, var(--page)); color: var(--muted); }
 .jwt-decode-state { margin: var(--space-2) 0; }
 .jwt-signature-summary { margin-inline: var(--space-1); white-space: nowrap; }
-.jwt-decode-state[data-decode-state="success"] { color: var(--accent); border-color: currentColor; background: color-mix(in srgb, currentColor 10%, var(--surface)); }
+.jwt-decode-state[data-decode-state="success"] { color: var(--accent-hover); border-color: currentColor; background: color-mix(in srgb, currentColor 10%, var(--surface)); }
 .jwt-decode-state[data-decode-state="error"] { color: var(--jwt-red); border-color: currentColor; background: color-mix(in srgb, currentColor 10%, var(--surface)); }
 .jwt-verification-badge[data-state="idle"] { color: var(--muted); }
 .jwt-verification-badge[data-state="pending"] { color: var(--jwt-blue); background: color-mix(in srgb, currentColor 10%, var(--surface)); }
@@ -43,8 +43,8 @@
 .jwt-verification-badge .icon, .jwt-decode-state .icon { flex: 0 0 auto; }
 .jwt-verification-badge[data-state="pending"] .icon { animation: jwt-spin 1s linear infinite; }
 @keyframes jwt-spin { to { transform: rotate(360deg); } }
-@container jwt-tool (min-width: 52rem) {
-  .jwt-workspace { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); grid-template-areas: "source decoded" "signature decoded"; align-items: start; }
+@container jwt-tool (min-width: 42rem) {
+  .jwt-workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "source decoded" "signature decoded"; align-items: start; }
   .jwt-decoded { align-self: start; }
   .jwt-claims dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -112,3 +112,4 @@
   .jwt-highlight .jwt-highlight-layer { visibility: hidden; display: none; }
   .jwt-tool .jwt-highlight textarea { color: var(--text); background: var(--page); caret-color: auto; }
 }
+@container jwt-tool (min-width: 50rem) { .jwt-workspace { grid-template-columns: minmax(0, 9fr) minmax(0, 11fr); } }

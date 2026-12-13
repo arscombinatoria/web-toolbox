@@ -6,11 +6,11 @@
 .regex-input-section > #regex-help { margin: var(--space-1) 0; }
 .regex-tool textarea { display: block; width: 100%; min-width: 0; max-width: 100%; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--page); color: var(--text); font: inherit; resize: vertical; overflow-wrap: anywhere; }
 .regex-input-section [data-clear] { margin-top: var(--space-1); }
-.regex-tool fieldset { min-width: 0; margin: var(--space-2) 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
+.regex-tool fieldset { min-width: 0; margin: var(--space-2) 0; padding: 0; border: 0; border-radius: var(--radius); }
 .regex-tool legend { padding: 0 var(--space-1); font-weight: 600; }
 .regex-options fieldset > p { margin: var(--space-1) 0 0; }
 .regex-flags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.regex-flags label { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2.75rem; padding: var(--space-1) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.regex-flags label { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius); cursor: pointer; }
 .regex-flags label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .regex-flags input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; }
 .regex-diagram-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
@@ -55,3 +55,5 @@
 @media (max-width: 759px) {
   .regex-canvas img { max-width: none; min-width: 0; }
 }
+.regex-tool textarea.ui-textarea { font-family: var(--font-mono); }
+.regex-flags { column-gap: var(--space-lg); }

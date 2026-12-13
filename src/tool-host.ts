@@ -10,6 +10,7 @@ export function createToolHost(container: HTMLElement) {
   const clear = () => {
     dispose?.();
     dispose = undefined;
+    delete container.dataset.layout;
     container.replaceChildren();
   };
   const message = (heading: string, text: string, recovery = false) => {
@@ -33,6 +34,7 @@ export function createToolHost(container: HTMLElement) {
       const current = ++generation;
       clear();
       container.removeAttribute('aria-busy');
+      container.dataset.layout = tool === null ? 'wide' : tool?.layout ?? 'standard';
       if (tool === null) {
         dispose = mountHome(container);
         return true;
@@ -50,6 +52,7 @@ export function createToolHost(container: HTMLElement) {
         dispose = input === undefined ? module.mount(container) : module.mount(container, input);
       } catch {
         if (current !== generation) return false;
+        container.dataset.layout = 'standard';
         message('ツールを読み込めませんでした', 'ページを再読み込みするか、別のツールを選択してください。', true);
       } finally {
         if (current === generation) container.removeAttribute('aria-busy');

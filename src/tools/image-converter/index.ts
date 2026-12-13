@@ -70,7 +70,7 @@ export function mount(container: HTMLElement): () => void {
       <div class="image-comparison-area">
         <div class="image-replace">
           <p class="image-info"><strong class="image-filename"></strong><span class="image-file-details"></span></p>
-          <button type="button" class="image-change" aria-describedby="image-drop-hint">画像を変更</button>
+          <button type="button" class="ui-button image-change" aria-describedby="image-drop-hint">画像を変更</button>
           <span id="image-drop-hint" class="image-drop-hint">比較エリアへのドロップでも変更できます</span>
         </div>
         <div class="image-view-tools" role="group" aria-label="表示倍率">
@@ -211,7 +211,7 @@ export function mount(container: HTMLElement): () => void {
                 </div>
               </div>
               <p class="image-error" role="alert"></p>
-              <button type="button" class="image-save" disabled>${label}をダウンロード</button>
+              <button type="button" class="ui-button ui-button--primary image-save" disabled>${label}をダウンロード</button>
             </div>
           </fieldset>
         `).join('')}

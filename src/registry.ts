@@ -12,7 +12,10 @@ export const categories = [
   { id: 'image', name: '画像' },
 ] as const;
 
+export type ToolLayout = 'compact' | 'standard' | 'wide' | 'workspace';
+
 export interface ToolDefinition {
+  readonly layout: ToolLayout;
   readonly id: string;
   readonly name: string;
   readonly description: string;
@@ -23,61 +26,61 @@ export interface ToolDefinition {
 
 export const tools: readonly ToolDefinition[] = [
   {
-    id: 'ip-address', name: 'IPアドレス確認', category: 'network',
+    id: 'ip-address', layout: 'compact', name: 'IPアドレス確認', category: 'network',
     description: 'グローバルIPv4・IPv6アドレスを確認',
     icon: Globe,
     load: () => import('./tools/ip-address/index'),
   },
   {
-    id: 'rdap-lookup', name: 'IP登録情報検索', category: 'network',
+    id: 'rdap-lookup', layout: 'standard', name: 'IP登録情報検索', category: 'network',
     description: 'IPアドレスの管理組織・ネットワーク情報を検索',
     icon: Search,
     load: () => import('./tools/rdap-lookup/index'),
   },
   {
-    id: 'width-converter', name: '全角・半角変換', category: 'text-data',
+    id: 'width-converter', layout: 'wide', name: '全角・半角変換', category: 'text-data',
     description: '英数字・記号・カタカナ・スペースの変換',
     icon: ArrowLeftRight,
     load: () => import('./tools/width-converter/index'),
   },
   {
-    id: 'markdown-table', name: 'Markdown表変換', category: 'text-data',
+    id: 'markdown-table', layout: 'wide', name: 'Markdown表変換', category: 'text-data',
     description: 'Markdown表とExcelデータの相互変換、XLSX出力',
     icon: Table,
     load: () => import('./tools/markdown-table/index'),
   },
   {
-    id: 'regex-visualizer', name: '正規表現ビジュアライザー', category: 'text-data',
+    id: 'regex-visualizer', layout: 'workspace', name: '正規表現ビジュアライザー', category: 'text-data',
     description: 'JavaScriptの正規表現を図で可視化し、テキストでマッチ確認',
     icon: Workflow,
     load: () => import('./tools/regex-visualizer/index'),
   },
   {
-    id: 'jwt-debugger', name: 'JWTデバッガー', category: 'text-data',
+    id: 'jwt-debugger', layout: 'wide', name: 'JWTデバッガー', category: 'text-data',
     description: 'JWTのデコード・Claims確認・署名検証',
     icon: ShieldCheck,
     load: () => import('./tools/jwt-debugger/index'),
   },
   {
-    id: 'password-generator', name: 'パスワード生成', category: 'text-data',
+    id: 'password-generator', layout: 'standard', name: 'パスワード生成', category: 'text-data',
     description: '文字数や文字種を指定してランダムなパスワードを生成',
     icon: KeyRound,
     load: () => import('./tools/password-generator/index'),
   },
   {
-    id: 'datetime', name: '日時・UTC変換', category: 'date-time',
+    id: 'datetime', layout: 'standard', name: '日時・UTC変換', category: 'date-time',
     description: 'JST・UTCの24時間対応表と日時変換',
     icon: Clock,
     load: () => import('./tools/datetime/index'),
   },
   {
-    id: 'image-converter', name: '画像変換', category: 'image',
+    id: 'image-converter', layout: 'workspace', name: '画像変換', category: 'image',
     description: 'JPEG・PNG・AVIF・WebP・JPEG 2000への画像変換、画質比較、元ファイル比の確認',
     icon: Image,
     load: () => import('./tools/image-converter/index'),
   },
   {
-    id: 'mermaid-image', name: 'Mermaid → 画像', category: 'image',
+    id: 'mermaid-image', layout: 'workspace', name: 'Mermaid → 画像', category: 'image',
     description: 'フローチャートやシーケンス図をSVG・PNGで保存',
     icon: ImageDown,
     load: () => import('./tools/mermaid-image/index'),

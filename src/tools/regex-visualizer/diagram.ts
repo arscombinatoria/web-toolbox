@@ -246,9 +246,9 @@ export function createDiagram(pattern: string, flags: string): DiagramResult {
       checkSize(width, height);
     }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img"><title>ECMAScript 正規表現の構造図</title><desc>条件は0文字。回数と優先順位はラベルで指定。図は構造と意味を示します。</desc><style>
-/* main.cssの既存トークン。Blob画像と保存ファイルでも単体で解決できるよう内包する。 */
-svg{--page:#f8fafc;--surface:#ffffff;--text:#172334;--muted:#526174;--border:#dce3ec;--accent:#245bc2;--accent-soft:#edf3ff;background:var(--page);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-svg[data-theme="dark"]{--page:#131922;--surface:#1b2430;--text:#edf2f9;--muted:#b3bfd0;--border:#364253;--accent:#99bcff;--accent-soft:#263a5a}
+/* tokens.cssの既存トークン。Blob画像と保存ファイルでも単体で解決できるよう内包する。 */
+svg{--page:#f8fafc;--surface:#ffffff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--accent:#2563eb;--accent-soft:#eff6ff;background:var(--page);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+svg[data-theme="dark"]{--page:#0f172a;--surface:#172033;--text:#f1f5f9;--muted:#cbd5e1;--border:#334155;--accent:#93b4ff;--accent-soft:#1e3a5f}
 path{fill:none;stroke:var(--muted);stroke-width:2;stroke-linejoin:round}circle{fill:var(--accent)}
 rect{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}text{fill:var(--text);font-size:13px;stroke:none}
 .condition rect{fill:var(--surface);stroke:var(--muted);stroke-dasharray:5 3}.reference rect{fill:var(--surface);stroke:var(--accent);stroke-dasharray:2 2}

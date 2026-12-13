@@ -1,14 +1,6 @@
 .table-tool fieldset { min-width: 0; margin: var(--space-3) 0; padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); }
 .table-tool legend { padding: 0 var(--space-1); font-weight: 600; }
-.table-options { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
-.table-options label { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 2.75rem; padding: var(--space-1); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
-.table-options label:has(:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.table-options input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
-.table-editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.table-editor-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1); }
-.table-editors > div { min-width: 0; }
 .table-editors label { display: block; font-weight: 600; }
-.table-editors textarea { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 12rem; margin: var(--space-1) 0 var(--space-2); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--page); color: var(--text); font: 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; overflow-wrap: anywhere; }
 .table-tool p:not(.tool-description), .table-tool details { font-size: 0.875rem; color: var(--muted); }
 .table-status { min-height: 1.7em; }
 .table-tool button:disabled { opacity: 0.55; cursor: default; }
@@ -35,7 +27,6 @@
 .table-preview code { padding: 0.05em 0.25em; border-radius: 0.2em; background: color-mix(in srgb, var(--border) 50%, transparent); }
 .table-preview-image-alt { font-style: italic; }
 .table-preview-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 1050px) { .table-editors { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 759px) {
   .table-editors textarea {
@@ -47,4 +38,10 @@
   @supports not (field-sizing: content) {
     .table-editors textarea { height: 8rem; }
   }
+}
+.table-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.table-editors textarea.ui-textarea { font-family: var(--font-mono); }
+@container (min-width: 42.01rem) {
+  .table-editors { grid-template-rows: auto auto auto; row-gap: .5rem; }
+  .table-editors > div { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
 }
