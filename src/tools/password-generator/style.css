@@ -7,10 +7,8 @@
   border-radius: var(--radius);
 }
 .pg form, .pg details[open] { display: grid; gap: var(--space-1); }
-.pg fieldset { min-width: 0; border: 0; padding: 0; margin: var(--space-2) 0 0; }
-.pg legend { padding: 0; font-weight: 600; }
-.pg-types { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
-.pg label, .pg summary { display: block; padding-block: .5rem; cursor: pointer; }
+.pg .ui-choice-group { margin-bottom: 0; }
+.pg label:not(.ui-choice-list > label), .pg summary { display: block; padding-block: .5rem; cursor: pointer; }
 .pg summary { display: list-item; color: var(--accent); }
 .pg input:not([type=checkbox]), .pg textarea {
   font: inherit;
@@ -25,7 +23,7 @@
 .pg input[type=text], .pg textarea { width: 100%; font-family: ui-monospace, monospace; }
 .pg input[type=range], .pg input[type=text] { flex: 1; }
 .pg input[type=range] { width: 0; padding: 0; }
-.pg input[type=checkbox] { width: 1rem; height: 1rem; vertical-align: middle; }
+.pg #pg-excludeAmbiguous { width: 1rem; height: 1rem; vertical-align: middle; }
 .pg-row, .pg-line, .pg-actions, #pg-strength {
   display: flex;
   gap: var(--space-1);
@@ -55,6 +53,5 @@
   .pg-row { flex-wrap: wrap; }
   .pg-row button { margin-left: auto; }
   .pg textarea { flex: 1 0 80%; }
-  .pg-types { grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: .875rem; }
   .pg button { padding-inline: .6rem; }
 }

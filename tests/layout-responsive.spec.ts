@@ -65,3 +65,45 @@ test('全ページの狭幅とサイドバー境界、および代表ページ�
     }
   }
 });
+
+for (const [tool, name] of [
+  ['width-converter', '変換対象'],
+  ['regex-visualizer', 'フラグ'],
+  ['password-generator', '使用する文字（各1文字以上）'],
+] as const) {
+  test(`${name}は操作領域を保ち、左詰めで折り返す`, async ({ page }) => {
+    await page.goto(`./?tool=${tool}`);
+    const list = page.getByRole('group', { name, exact: true }).locator('.ui-choice-list');
+    const first = list.getByRole('checkbox').first();
+    await expect(first).toBeVisible();
+    for (const width of [320, 390, 540, 541, 768, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const theme of ['light', 'dark']) {
+        await page.getByRole('combobox', { name: 'テーマ' }).selectOption(theme);
+        const { left, right, items } = await list.evaluate(element => {
+          const rect = element.getBoundingClientRect();
+          return {
+            left: rect.left, right: rect.right,
+            items: Array.from(element.querySelectorAll('label'), label => label.getBoundingClientRect().toJSON()),
+          };
+        });
+        expect(right).toBeLessThanOrEqual(width);
+        expect(items.length).toBeGreaterThan(1);
+        for (const [i, item] of items.entries()) {
+          expect(item.width).toBeGreaterThanOrEqual(44);
+          expect(item.height).toBeGreaterThanOrEqual(44);
+          expect(item.right).toBeLessThanOrEqual(right);
+          const previous = items[i - 1];
+          const sameRow = previous && previous.top === item.top;
+          expect(item.left - (sameRow ? previous.right : left)).toBeCloseTo(8, 0);
+          if (previous && !sameRow) expect(item.top - previous.bottom).toBeCloseTo(8, 0);
+        }
+      }
+    }
+    const checked = await first.isChecked();
+    await list.locator('label').first().click();
+    await expect(first).toBeChecked({ checked: !checked });
+    await first.press('Space');
+    await expect(first).toBeChecked({ checked });
+  });
+}

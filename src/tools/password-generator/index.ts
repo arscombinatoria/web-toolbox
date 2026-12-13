@@ -26,9 +26,9 @@ export function mount(container: HTMLElement): () => void {
         <input type="range" aria-label="文字数スライダー" min="8" max="128" value="20">
         <input id="pg-length" type="number" min="8" max="128" value="20" class="ui-input">
       </div>
-      <fieldset id="pg-characterTypes">
+      <fieldset id="pg-characterTypes" class="ui-choice-group">
         <legend>使用する文字（各1文字以上）</legend>
-        <div class="pg-types">
+        <div class="ui-choice-list">
           <label><input type="checkbox" id="pg-uppercase" checked> 英大文字（A-Z）</label>
           <label><input type="checkbox" id="pg-lowercase" checked> 英小文字（a-z）</label>
           <label><input type="checkbox" id="pg-digits" checked> 数字（0-9）</label>

@@ -21,7 +21,7 @@ export function mount(container: HTMLElement): () => void {
       <p id="regex-error" role="alert" aria-atomic="true"></p>
     </section>
     <section class="regex-options">
-      <fieldset><legend>フラグ</legend><div class="regex-flags"></div>
+      <fieldset class="ui-choice-group"><legend>フラグ</legend><div class="regex-flags ui-choice-list"></div>
         <p>u と v は同時指定できません。一方を選ぶと他方を解除します。</p>
       </fieldset>
     </section>
