@@ -17,7 +17,7 @@ export function mount(container: HTMLElement): () => void {
       <label for="regex-pattern">正規表現のパターン</label>
       <p id="regex-help">/ の区切り文字は不要です。前後の空白も文字として保持します。入力後に自動更新します。</p>
       <textarea id="regex-pattern" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="regex-help regex-error" class="ui-textarea"></textarea>
-      <button type="button" data-clear class="ui-button ui-button--ghost">入力をクリア</button>
+      <button type="button" data-clear class="ui-button ui-button--tertiary">入力をクリア</button>
       <p id="regex-error" role="alert" aria-atomic="true"></p>
     </section>
     <section class="regex-options">
@@ -27,8 +27,8 @@ export function mount(container: HTMLElement): () => void {
     </section>
     <section class="regex-diagram-section">
       <div class="regex-diagram-heading"><h2>Railroad Diagram</h2><div class="regex-diagram-actions">
-        <button type="button" data-cancel disabled class="ui-button">解析を中止</button>
-        <button type="button" data-download disabled class="ui-button">SVGをダウンロード</button>
+        <button type="button" data-cancel disabled class="ui-button ui-button--secondary">解析を中止</button>
+        <button type="button" data-download disabled class="ui-button ui-button--primary">SVGをダウンロード</button>
       </div></div>
       <p role="status" aria-atomic="true"></p>
       <aside class="regex-warnings" aria-label="意味上の注意" hidden><h2>意味上の注意</h2><ul></ul></aside>
@@ -41,8 +41,8 @@ export function mount(container: HTMLElement): () => void {
     <section class="regex-match-section" aria-labelledby="regex-match-heading">
       <div class="regex-match-heading"><h2 id="regex-match-heading">マッチ確認</h2><div class="regex-match-actions">
         <button type="button" data-match-run class="ui-button ui-button--primary">マッチを確認</button>
-        <button type="button" data-match-stop disabled class="ui-button">マッチングを中止</button>
-        <button type="button" data-match-clear class="ui-button ui-button--ghost">テスト文字列をクリア</button>
+        <button type="button" data-match-stop disabled class="ui-button ui-button--secondary">マッチングを中止</button>
+        <button type="button" data-match-clear class="ui-button ui-button--tertiary">テスト文字列をクリア</button>
       </div></div>
       <label for="regex-test-text">テスト文字列</label>
       <p id="regex-test-help">初期状態は空です。実行すると、選択中のパターンとフラグで検索します。</p>

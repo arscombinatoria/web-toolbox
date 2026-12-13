@@ -37,7 +37,6 @@
 .regex-match-captures ul { margin-block: var(--space-1); padding-left: 1.5rem; }
 .regex-diagram-heading h2 { margin: var(--space-1) 0; font-size: 1rem; }
 .regex-diagram-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1); }
-.regex-tool button:disabled { opacity: 0.55; cursor: default; }
 .regex-tool p:not(.tool-description), .regex-tool details, .regex-warnings { font-size: 0.875rem; color: var(--muted); overflow-wrap: anywhere; }
 .regex-tool [role="status"] { min-height: 1.7em; margin: 0; }
 .regex-tool #regex-error { margin-block: var(--space-1); color: var(--text); }

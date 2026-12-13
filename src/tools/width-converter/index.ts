@@ -23,14 +23,14 @@ export function mount(container: HTMLElement): () => void {
       <div>
         <div class="width-editor-heading ui-editor__header">
           <div class="width-field-label"><label for="width-input">入力</label><span id="width-input-count" class="width-count">0文字 / 0行</span></div>
-          <button type="button" data-clear class="ui-button ui-button--ghost">入力をクリア</button>
+          <button type="button" data-clear class="ui-button ui-button--tertiary">入力をクリア</button>
         </div>
         <textarea id="width-input" rows="8" spellcheck="false" aria-describedby="width-input-count width-privacy" class="ui-textarea"></textarea>
       </div>
       <div>
         <div class="width-editor-heading ui-editor__header">
           <div class="width-field-label"><label for="width-output">変換結果</label><span id="width-output-count" class="width-count">0文字 / 0行</span></div>
-          <button type="button" data-copy class="ui-button">結果をコピー</button>
+          <button type="button" data-copy class="ui-button ui-button--primary">結果をコピー</button>
         </div>
         <textarea id="width-output" rows="8" readonly spellcheck="false" aria-describedby="width-output-count width-copy-help" class="ui-textarea"></textarea>
         <p id="width-copy-help">結果は選択して手動でもコピーできます。</p>

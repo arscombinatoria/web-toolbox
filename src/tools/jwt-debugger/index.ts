@@ -31,7 +31,7 @@ export function mount(container: HTMLElement): () => void {
         <label for="jwt-input">JWT入力</label><textarea id="jwt-input" rows="5" spellcheck="false" autocomplete="off" aria-describedby="jwt-privacy jwt-sample"></textarea>
         <p class="jwt-decode-state" data-decode-state="empty"><span data-decode-icon aria-hidden="true"></span><span data-decode-label>未入力</span></p>
         <span class="jwt-signature-summary" data-signature-summary hidden></span>
-        <button type="button" data-clear class="ui-button ui-button--ghost">入力をクリア</button>
+        <button type="button" data-clear class="ui-button ui-button--tertiary">入力をクリア</button>
         <p id="jwt-sample">初回表示には署名検証を試せるサンプルJWTとデモ用Secretを設定しています。デモ用Secretは公開された学習用キーであり、実際の認証システムでは使用できません。</p>
         <p role="alert" data-error></p>
       </section>
@@ -43,8 +43,8 @@ export function mount(container: HTMLElement): () => void {
         <h2 id="jwt-decoded-title">Decoded</h2>
         <p data-meta></p>
         <div class="jwt-editors">
-          <div><label for="jwt-header">Header</label><textarea id="jwt-header" rows="4" readonly spellcheck="false"></textarea><button type="button" data-copy="header" class="ui-button">Headerをコピー</button></div>
-          <div><label for="jwt-payload">Payload</label><textarea id="jwt-payload" rows="6" readonly spellcheck="false"></textarea><button type="button" data-copy="payload" class="ui-button">Payloadをコピー</button></div>
+          <div><label for="jwt-header">Header</label><textarea id="jwt-header" rows="4" readonly spellcheck="false"></textarea><button type="button" data-copy="header" class="ui-button ui-button--secondary">Headerをコピー</button></div>
+          <div><label for="jwt-payload">Payload</label><textarea id="jwt-payload" rows="6" readonly spellcheck="false"></textarea><button type="button" data-copy="payload" class="ui-button ui-button--secondary">Payloadをコピー</button></div>
         </div>
         <p>結果は選択して手動でもコピーできます。</p>
         <p role="status" data-copy-status></p>

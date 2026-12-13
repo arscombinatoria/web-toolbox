@@ -15,7 +15,7 @@ export function mount(container: HTMLElement): () => void {
       <div id="pg-strength" hidden><span class="pg-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong></strong></div>
       <div class="pg-actions">
         <button id="pg-regenerate" class="ui-button ui-button--primary ui-button--large">再生成</button>
-        <button id="pg-all" hidden class="ui-button">すべてコピー</button>
+        <button id="pg-all" hidden class="ui-button ui-button--secondary">すべてコピー</button>
       </div>
       <div role="status"></div>
       <div role="alert" id="pg-errors"></div>
@@ -37,7 +37,7 @@ export function mount(container: HTMLElement): () => void {
       </fieldset>
       <div class="pg-line">
         <label for="pg-customSymbols">使用する記号</label>
-        <button type="button" id="pg-restore" class="ui-button ui-button--ghost">記号を初期化</button>
+        <button type="button" id="pg-restore" class="ui-button ui-button--tertiary">記号を初期化</button>
       </div>
       <input id="pg-customSymbols" type="text" spellcheck="false" autocapitalize="off" class="ui-input">
       <label><input id="pg-excludeAmbiguous" type="checkbox"> 紛らわしい文字を除外する（0 O o 1 I l）</label>
@@ -47,7 +47,7 @@ export function mount(container: HTMLElement): () => void {
         <input id="pg-excludedCharacters" type="text" spellcheck="false" autocapitalize="off" class="ui-input">
         <label>生成件数 <input id="pg-count" type="number" min="1" max="100" value="1" class="ui-input"> 件（最大100件）</label>
       </details>
-      <button type="button" id="pg-reset" class="ui-button ui-button--ghost">設定を初期化</button>
+      <button type="button" id="pg-reset" class="ui-button ui-button--tertiary">設定を初期化</button>
     </form>
     <p>強度は生成条件から計算したランダム性の目安です。サービスごとに異なるパスワードを使ってください。</p>
     <p>このツールはブラウザ内で生成し、結果を送信・保存しません。コピーした内容は端末のクリップボード履歴に残る場合があります。</p>`;
@@ -131,7 +131,7 @@ export function mount(container: HTMLElement): () => void {
       area.autocapitalize = 'off';
       area.value = password;
       const button = document.createElement('button');
-      button.className = 'ui-button';
+      button.className = 'ui-button ui-button--secondary';
       button.dataset.index = String(index);
       button.setAttribute('aria-label', prefix + 'パスワードをコピー');
       button.append(createIcon(Copy), 'コピー');
