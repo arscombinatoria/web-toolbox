@@ -33,7 +33,7 @@ dialog:modal { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(20rem, 
   .brand-mark { display: none; }
   .menu-button, .close-menu { display: block; }
   .menu-button { padding: 0.3rem 0.65rem; font-size: 1.25rem; }
-  .close-menu { margin: 0 0 var(--space-3) auto; }
+  .close-menu { display: flex; align-items: center; gap: var(--space-sm); margin: 0 0 var(--space-3) auto; }
   .theme-control { font-size: 0; gap: 0; }
   .theme-control select { font-size: 0.8125rem; padding: var(--space-1); }
   .layout { display: block; }

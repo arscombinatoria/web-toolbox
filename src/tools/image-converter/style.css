@@ -46,7 +46,7 @@
 .image-file-details { display: block; font-variant-numeric: tabular-nums; }
 .image-view-tools { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-1); margin-block: var(--space-1); }
 .image-view-tools button { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: var(--space-1); }
-.image-view-tools .image-zoom-reset { min-width: 4rem; font-variant-numeric: tabular-nums; }
+.image-view-tools .image-zoom-reset { gap: var(--space-sm); min-width: 5.5rem; font-variant-numeric: tabular-nums; }
 .image-view-tools button:disabled { opacity: .5; cursor: default; }
 .image-view-tools svg { width: 1rem; height: 1rem; }
 .image-captions {

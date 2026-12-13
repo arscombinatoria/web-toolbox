@@ -1,5 +1,5 @@
 import { bindCopyButtons } from '../../components/copy-button';
-import { CircleAlert, Copy } from 'lucide';
+import { ArrowUp, CalendarDays, CircleAlert, Clock, Copy } from 'lucide';
 import { createIcon, setIconMessage } from '../../components/icon';
 import { findTool } from '../../registry';
 import { convert, formatDateTime, hourTable, toInstant, type Zone } from './logic';
@@ -39,6 +39,9 @@ export function mount(container: HTMLElement): () => void {
     <button type="button" data-back-to-detail class="ui-button ui-button--secondary">詳細変換欄へ戻る</button>`;
   view.append(tableSection);
   const get = <T extends Element = HTMLElement>(selector: string) => view.querySelector<T>(selector)!;
+  get('[data-now]').prepend(createIcon(Clock));
+  get('[data-today]').prepend(createIcon(CalendarDays));
+  get('[data-back-to-detail]').prepend(createIcon(ArrowUp));
   const tool = findTool('datetime')!;
   get('h1').textContent = tool.name;
   get('.tool-description').textContent = tool.description;
@@ -97,7 +100,7 @@ export function mount(container: HTMLElement): () => void {
         const body = bodies[item.hour < 12 ? 0 : 1]!;
         const row = document.createElement('tr'); row.dataset.hour = String(item.hour); row.dataset.instant = String(item.instant);
         const cell = document.createElement('td');
-        const button = document.createElement('button'); button.type = 'button'; button.textContent = item.jst;
+        const button = document.createElement('button'); button.type = 'button'; button.append(createIcon(Clock), item.jst);
         button.setAttribute('aria-label', `JST ${item.jst}を選択`);
         const marker = document.createElement('small'); marker.dataset.marker = '';
         cell.append(button, marker);

@@ -1,4 +1,4 @@
-import { Download } from 'lucide';
+import { Download, FileText } from 'lucide';
 import { createIcon } from '../../components/icon';
 import { findTool } from '../../registry';
 import { createDownloads, makePng } from './export';
@@ -79,6 +79,7 @@ export function mount(container: HTMLElement): () => void {
   const scale = view.querySelector<HTMLSelectElement>('.mermaid-actions select')!;
   const svgButton = view.querySelector<HTMLButtonElement>('[data-svg]')!;
   const pngButton = view.querySelector<HTMLButtonElement>('[data-png]')!;
+  sampleButton.prepend(createIcon(FileText));
   svgButton.prepend(createIcon(Download));
   pngButton.prepend(createIcon(Download));
   const status = view.querySelector<HTMLParagraphElement>('[role="status"]')!;

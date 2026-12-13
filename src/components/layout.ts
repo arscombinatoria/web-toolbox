@@ -1,4 +1,4 @@
-import { House } from 'lucide';
+import { House, X } from 'lucide';
 import { toolGroups } from '../registry';
 import { homeUrl, toolUrl } from '../router';
 import { createIcon } from './icon';
@@ -62,7 +62,7 @@ export function createLayout(root: HTMLElement) {
   const closeButton = document.createElement('button');
   closeButton.type = 'button';
   closeButton.className = 'close-menu';
-  closeButton.textContent = '閉じる';
+  closeButton.append(createIcon(X), '閉じる');
   closeButton.addEventListener('click', () => dialog.close());
   sidebar.prepend(closeButton);
   const mobile = window.matchMedia('(max-width: 759px)');
