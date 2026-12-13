@@ -100,9 +100,14 @@ for (const [tool, name] of [
         }
       }
     }
+    const label = list.locator('label').first();
+    await expect(label).toHaveCSS('padding-inline-start', '8px');
+    await expect(label).toHaveCSS('padding-inline-end', '8px');
+    const before = await label.boundingBox();
     const checked = await first.isChecked();
-    await list.locator('label').first().click();
+    await label.click();
     await expect(first).toBeChecked({ checked: !checked });
+    expect(await label.boundingBox()).toEqual(before);
     await first.press('Space');
     await expect(first).toBeChecked({ checked });
   });
