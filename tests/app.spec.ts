@@ -158,6 +158,7 @@ test('モバイルメニューの開閉・フォーカス・選択・デスク�
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole('navigation')).toBeVisible();
   await expect(menu).toBeHidden();
+  await expect(page.locator('.sidebar .close-menu')).toBeHidden();
 });
 
 test('ロード中にホームへ戻っても古いツールが画面・タイトル・フォーカスを奪わない', async ({ page }) => {

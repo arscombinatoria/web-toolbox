@@ -1,4 +1,4 @@
-import { Copy, RefreshCw } from 'lucide';
+import { Copy, RefreshCw, RotateCcw } from 'lucide';
 import { createIcon } from '../../components/icon';
 import { findTool } from '../../registry';
 import { defaults, generatePasswords, type Field } from './logic';
@@ -65,6 +65,8 @@ export function mount(container: HTMLElement): () => void {
   const restore = get<HTMLButtonElement>('#pg-restore');
   const regenerate = get<HTMLButtonElement>('#pg-regenerate');
   const all = get<HTMLButtonElement>('#pg-all');
+  restore.prepend(createIcon(RotateCcw));
+  get('#pg-reset').prepend(createIcon(RotateCcw));
   regenerate.prepend(createIcon(RefreshCw));
   all.prepend(createIcon(Copy));
   const panel = get('section');

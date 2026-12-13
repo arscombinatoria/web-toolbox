@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Copy, Download, Trash2 } from 'lucide';
+import { Check, ChevronLeft, ChevronRight, CircleAlert, Copy, Download, Trash2 } from 'lucide';
 import { createIcon, setIconMessage } from '../../components/icon';
 import { findTool } from '../../registry';
 import { parseMarkdownWithAlignments, parseTsv, toMarkdown, toTsv, type ColumnAlignment, type TableData } from './logic';
@@ -90,6 +90,8 @@ export function mount(container: HTMLElement): () => void {
   const alignmentPagination = view.querySelector<HTMLElement>('[data-alignment-pagination]')!;
   const previousPage = view.querySelector<HTMLButtonElement>('[data-previous-page]')!;
   const nextPage = view.querySelector<HTMLButtonElement>('[data-next-page]')!;
+  previousPage.prepend(createIcon(ChevronLeft));
+  nextPage.prepend(createIcon(ChevronRight));
   const paddingControl = view.querySelector<HTMLInputElement>('[data-padding]')!;
   const paddingWarning = view.querySelector<HTMLElement>('[data-padding-warning]')!;
   const preview = view.querySelector<HTMLElement>('[data-preview]')!;

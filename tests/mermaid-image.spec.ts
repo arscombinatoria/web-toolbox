@@ -217,7 +217,8 @@ test('320px のダーク表示で Markdown 内のシーケンス図を開き、�
   const input = page.getByRole('textbox', { name: 'Mermaid 記法' });
   const svgButton = page.getByRole('button', { name: 'SVG を保存' });
   const pngButton = page.getByRole('button', { name: 'PNG を保存' });
-  await expect(page.getByRole('button', { name: 'サンプルを入れる' }).locator('svg')).toHaveCount(0);
+  const sample = page.getByRole('button', { name: 'サンプルを入れる', exact: true });
+  await expect(sample.locator('svg.icon[aria-hidden="true"]')).toBeVisible();
   await input.fill('~~~mermaid\n' + sequence + '\n~~~');
   const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   await checkTextFits(page, svg, ['送信側', '受信側', '確認メッセージ']);

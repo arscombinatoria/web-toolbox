@@ -295,6 +295,7 @@ it('ズームは25〜400%で刻み、矢印移動を境界に収め、処理状�
 
   for (let index = 0; index < 12; index++) zoomIn.click();
   expect(zoomReset.textContent).toBe('400%');
+  expect(zoomReset.querySelectorAll('svg.icon[aria-hidden="true"]')).toHaveLength(1);
   expect(zoomIn.disabled).toBe(true);
   expect(workers).toHaveLength(1);
   expect(workers[0]!.terminate).not.toHaveBeenCalled();

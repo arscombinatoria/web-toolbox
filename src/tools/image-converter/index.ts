@@ -1,4 +1,4 @@
-import { Check, CircleAlert, Download, Image, ImageOff, ImagePlus, Minus, Plus, ScanEye, X } from 'lucide';
+import { Check, CircleAlert, Download, Image, ImageOff, ImagePlus, Minus, Plus, RotateCcw, ScanEye, X } from 'lucide';
 import { createIcon, setIconMessage } from '../../components/icon';
 import { findTool } from '../../registry';
 import { decode, encode, encoders, formatFileSize, inputMimeTypes, sizeChange, supportedInputMessage, type EncoderId } from './encoder';
@@ -75,7 +75,7 @@ export function mount(container: HTMLElement): () => void {
         </div>
         <div class="image-view-tools" role="group" aria-label="表示倍率">
           <button type="button" class="image-zoom-out" aria-label="縮小"></button>
-          <button type="button" class="image-zoom-reset" aria-label="表示倍率を100%に戻す（現在 100%）">100%</button>
+          <button type="button" class="image-zoom-reset" aria-label="表示倍率を100%に戻す（現在 100%）"><span>100%</span></button>
           <button type="button" class="image-zoom-in" aria-label="拡大"></button>
         </div>
         <div class="image-stage" tabindex="0" role="group" aria-label="画像プレビュー。ドラッグまたは矢印キーで移動できます">
@@ -263,6 +263,7 @@ export function mount(container: HTMLElement): () => void {
   const input = get<HTMLInputElement>('[type=file]');
   const drop = get<HTMLButtonElement>('.image-drop');
   const change = get<HTMLButtonElement>('.image-change');
+  drop.querySelector('strong')!.prepend(createIcon(ImagePlus));
   change.prepend(createIcon(ImagePlus));
   const section = get<HTMLElement>('.image-tool > section[aria-label="画像の比較と変換設定"]');
   const filenameLabel = get('.image-filename');
@@ -272,6 +273,8 @@ export function mount(container: HTMLElement): () => void {
   const divider = get<HTMLElement>('.image-divider');
   const zoomOut = get<HTMLButtonElement>('.image-zoom-out');
   const zoomReset = get<HTMLButtonElement>('.image-zoom-reset');
+  zoomReset.prepend(createIcon(RotateCcw));
+  const zoomLabel = zoomReset.querySelector('span')!;
   const zoomIn = get<HTMLButtonElement>('.image-zoom-in');
   zoomOut.append(createIcon(Minus));
   zoomIn.append(createIcon(Plus));
@@ -807,7 +810,15 @@ export function mount(container: HTMLElement): () => void {
     return job.blob ? Promise.resolve(job.blob) : job.promise!;
   }
 
-  for (const side of sides) side.save.prepend(createIcon(Download));
+  for (const side of sides) {
+    side.save.prepend(createIcon(Download));
+    for (const button of [side.avifCancel, side.mozjpegCancel, side.jpegliCancel, side.webpCancel, side.jp2Cancel, side.jxlCancel, side.oxipngCancel]) {
+      button.prepend(createIcon(X));
+    }
+    for (const button of [side.avifRetry, side.mozjpegRetry, side.jpegliRetry, side.webpRetry, side.jp2Retry, side.jxlRetry, side.oxipngRetry]) {
+      button.prepend(createIcon(RotateCcw));
+    }
+  }
 
   function isLossless(side: Side): boolean {
     return side.encoder === 'oxipng' ||
@@ -1067,7 +1078,7 @@ export function mount(container: HTMLElement): () => void {
   function updateZoomControls() {
     zoomOut.disabled = zoom <= 0.25;
     zoomIn.disabled = zoom >= 4;
-    zoomReset.textContent = Math.round(zoom * 100) + '%';
+    zoomLabel.textContent = Math.round(zoom * 100) + '%';
     zoomReset.setAttribute('aria-label', '表示倍率を100%に戻す（現在 ' + Math.round(zoom * 100) + '%）');
   }
 
