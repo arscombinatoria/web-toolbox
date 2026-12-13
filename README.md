@@ -4,7 +4,7 @@
 
 ![Coverage](https://arscombinatoria.github.io/web-toolbox/coverage.svg)
 
-ブラウザで使える小さな便利ツール集です。IPアドレス確認、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
+ブラウザで使える小さな便利ツール集です。IPアドレス確認、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
 
 トップページのカードやサイドバーからツールを選べます。ヘッダーの「Web Toolbox」またはメニューの「ホーム」からトップページに戻れます。個別URLへの直接アクセス、再読み込み、ブラウザの戻る・進むに対応しています。モバイルではヘッダーからメニューを開けます。
 
@@ -21,6 +21,7 @@
 | [全角・半角変換](https://arscombinatoria.github.io/web-toolbox/?tool=width-converter) | 英数字・記号・カタカナ・スペースの双方向変換 |
 | [Markdown表変換](https://arscombinatoria.github.io/web-toolbox/?tool=markdown-table) | Markdown表とExcel貼り付け用TSVの相互変換、XLSX出力（XLSX読み込みは非対応） |
 | [正規表現ビジュアライザー](https://arscombinatoria.github.io/web-toolbox/?tool=regex-visualizer) | JavaScript正規表現の構造図・SVG出力、テキストへのマッチ確認 |
+| [パスワード生成](https://arscombinatoria.github.io/web-toolbox/?tool=password-generator) | 文字種・除外文字を指定して最大100件生成、強度表示、個別・一括コピー |
 | [JWTデバッガー](https://arscombinatoria.github.io/web-toolbox/?tool=jwt-debugger) | JWTのデコード、Claims・UTC/JST日時評価、HS256・RS256・ES256署名検証 |
 | [JST・UTC日時変換](https://arscombinatoria.github.io/web-toolbox/?tool=datetime) | JST・UTCの24時間対応表と日時変換 |
 | [画像変換](https://arscombinatoria.github.io/web-toolbox/?tool=image-converter) | 元画像・JPEG・PNG・AVIF・WebP・JPEG XLを比較し、出力サイズと非可逆出力の参考画質スコアを確認 |
@@ -80,6 +81,14 @@ RDAP.org（`https://rdap.org/ip/{IP}`）へブラウザから直接問い合わ�
 解析には`@eslint-community/regexpp`（MIT）を使い、専用の小さなSVG描画アダプターを組み合わせています。処理はWeb Worker内で行い、入力変更・中止・画面切り替え時に停止します。構文エラー（可能ならUTF-16の位置）・安全上限・描画エラーを表示し、古い図は即座に消去します。意味上の注意は別欄に表示します。
 
 図の安全上限は入力4,096 UTF-16コード単位、800 ASTノード、深さ48、図の各辺16,000px・面積1,200万px、SVG100万文字、処理4秒です。超過時は切り詰めずに通知します。図は選択中のライト・ダークテーマに合わせて表示・SVG保存し、大きな図は図の枠内でスクロールできます。図中の経路や量指定子の見方は、画面内の「図の読み方」で確認できます。入力・結果・SVGは送信・保存しません。ライブラリ評価、上限の理由とセキュリティ対策は[詳細設計書](docs/architecture.md)を参照してください。
+
+## パスワード生成
+
+開くと英大文字・英小文字・数字・記号を含む20文字のパスワードを1件生成します。文字数（8〜128）や文字種を変更すると自動で更新します。同じ条件で作り直すには「再生成」を押します。
+
+選択した各文字種を必ず1文字以上含めます。記号は空白を除く半角ASCII記号から指定できます。「紛らわしい文字を除外する」で `0 O o 1 I l` を除外できます。「詳細設定」では追加の除外文字と件数（1〜100）を指定できます。複数件は重複する場合があります。「すべてコピー」は1件ずつ改行で区切ります。
+
+強度は有効な組み合わせ数に基づく目安です。結果を送信・保存しませんが、コピーした内容は端末の履歴に残る場合があります。安全な乱数を取得できない場合は生成を停止します。
 
 ## JST・UTC日時変換
 

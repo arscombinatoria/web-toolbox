@@ -2,7 +2,7 @@
 
 ## 概要・設計方針
 
-Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・全角／半角変換・Markdown表変換・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・画像変換・Mermaid → 画像の9ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
+Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・全角／半角変換・Markdown表変換・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・パスワード生成・画像変換・Mermaid → 画像の10ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
 
 Vanilla TypeScript（strict）、ES Modules、Vite、HTML/CSS、ブラウザ標準APIを使用します。UIフレームワークや状態管理ライブラリは使用せず、各ツールのDOM操作と通信・変換処理を分離しています。共通UIはRegistryのメタデータから生成し、ツール本体は必要時に読み込みます。
 
@@ -44,6 +44,8 @@ web-toolbox/
       regex-visualizer/
         index.ts / runner.ts / protocol.ts / worker.ts / diagram.ts
         match-runner.ts / match-protocol.ts / match-worker.ts / match-view.ts / style.css
+      password-generator/
+        index.ts / logic.ts / random.ts / style.css
       jwt-debugger/
         index.ts / logic.ts / verify.ts / style.css
       image-converter/
@@ -845,7 +847,7 @@ Vitestは入力・寸法・通信形式の境界と非同期処理の競合を�
 
 共通基盤では`router.test.ts`がURL・標準リンク操作・履歴通知、`tool-host.test.ts`が遅いimportの成功／失敗と新画面の競合、ホーム遷移、破棄契約、`components/home.test.ts`がRegistry順のカードと未ロード、`components/theme.test.ts`がOS追従・手動保存・ストレージ拒否・購読解除を検証します。
 
-`npm test`は通常のVitest実行、`npm run test:coverage`はV8 Coverageを有効にし、`text`と`json-summary`を出力します。`coverage.include`は`src/`のJS/TSコード全体を指定し、未importのソースも対象にします。test/spec・`__tests__`・型宣言を除外し、起動処理・共通UI・ルーター・ホスト・9ツールを含めます。最低閾値は設定せず、Playwrightのカバレッジを合算しません。Vitestと`@vitest/coverage-v8`は同一の完全バージョンに固定しています。
+`npm test`は通常のVitest実行、`npm run test:coverage`はV8 Coverageを有効にし、`text`と`json-summary`を出力します。`coverage.include`は`src/`のJS/TSコード全体を指定し、未importのソースも対象にします。test/spec・`__tests__`・型宣言を除外し、起動処理・共通UI・ルーター・ホスト・10ツールを含めます。最低閾値は設定せず、Playwrightのカバレッジを合算しません。Vitestと`@vitest/coverage-v8`は同一の完全バージョンに固定しています。
 
 ### E2Eと検証範囲
 
@@ -888,6 +890,14 @@ SVGは公開前の検証成功後に生成してPages成果物に含め、README
 デプロイジョブは`main`へのpushに限り、Pages成果物のアップロード成功後にGitHub公式Pages Actionsで`dist/`を`github-pages` environmentへ公開します。ActionsはコミットSHAに固定しています。ワークフローの基本権限は`contents: read`で、デプロイジョブのみに`pages: write`と`id-token: write`を付与します。
 
 ワークフローのconcurrencyはworkflow名とrefの組み合わせで、PRの古い実行だけをキャンセルします。デプロイジョブは別途`pages`グループで直列化し、実行中のデプロイをキャンセルしません。リポジトリのPages Source・Actions許可・environment制限の設定手順はREADMEを参照してください。設定ファイルやローカルテストだけでは公開成功を確定できず、マージ後のActionsと公開URLで確認します。
+
+## パスワード生成の詳細
+
+`password-generator` はテキスト・データに登録し、生成条件と結果をマウント内だけで管理します。入力変更時に旧結果を除去し、IME変換中は生成を保留します。数値・記号・除外文字は150ms待って更新します。コピーは世代で古い通知を抑制します。開始済みのクリップボード書き込みは中止できません。
+
+`logic.ts` は記号の重複と除外文字を取り除き、選択中の文字種が空になればエラーにします。残り文字数と必須文字種の4ビットマスクごとに有効な接尾辞の数をBigIntで計算します。残り0文字ではマスク0だけ1通りです。各文字種の文字数と選択後の接尾辞数の積を合計して総数Nを求めます。`random.ts` はWeb Cryptoの乱数の不要ビットを落とし、N以上を棄却します。0以上N未満の番号から各文字種の区間と接尾辞の商・余りで文字列を復元し、全候補を等確率にします。複数件は同じ表から独立に抽選します。
+
+強度はNのビット長から1を引いた値（log₂ Nの切り捨て）で、60・80・100 bitを境に弱い・普通・強い・非常に強いと表示します。Nが1の場合は予測可能なため警告します。生成結果は読み取り専用のtextareaに設定し、通知には含めません。
 
 ## JWTデバッガーの詳細
 

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Clock, Globe, Image, ImageDown, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
+import { ArrowLeftRight, Clock, Globe, Image, ImageDown, KeyRound, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
 
 export interface ToolModule {
   mount(container: HTMLElement, input?: string): () => void;
@@ -57,6 +57,12 @@ export const tools: readonly ToolDefinition[] = [
     description: 'JWTのデコード・Claims確認・署名検証',
     icon: ShieldCheck,
     load: () => import('./tools/jwt-debugger/index'),
+  },
+  {
+    id: 'password-generator', name: 'パスワード生成', category: 'text-data',
+    description: '文字数や文字種を指定してランダムなパスワードを生成',
+    icon: KeyRound,
+    load: () => import('./tools/password-generator/index'),
   },
   {
     id: 'datetime', name: '日時・UTC変換', category: 'date-time',
