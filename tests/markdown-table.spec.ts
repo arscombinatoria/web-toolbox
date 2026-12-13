@@ -6,6 +6,7 @@ test('初期サンプル・方向切り替え・編集・空入力・エラー�
   await page.goto('./?tool=markdown-table');
   const input = page.getByRole('textbox', { name: '入力', exact: true });
   const output = page.getByRole('textbox', { name: '変換結果', exact: true });
+  const clear = page.getByRole('button', { name: '入力をクリア' });
   const markdown = '| 品名 | 数量 | 備考 |\n| --- | --- | --- |\n| りんご | 3 | 青森県産 |\n| みかん | 5 | 愛媛県産 |';
   const tsv = '品名\t数量\t備考\r\nりんご\t3\t青森県産\r\nみかん\t5\t愛媛県産';
   await expect(input).toHaveValue(markdown);
@@ -31,7 +32,10 @@ test('初期サンプル・方向切り替え・編集・空入力・エラー�
   await page.getByRole('radio', { name: 'Markdown → Excel' }).check();
   await expect(output).toHaveValue('品名\t説明\nりんご\t"青森\n甘い"');
 
-  await page.getByRole('button', { name: '入力をクリア' }).click();
+  await expect(clear).toBeEnabled();
+  await clear.click();
+  await expect(clear).toBeDisabled();
+  await expect(input).toBeFocused();
   await expect(input).toHaveValue('');
   await page.getByRole('radio', { name: 'Excel → Markdown' }).check();
   await expect(input).toHaveValue('');
@@ -41,6 +45,7 @@ test('初期サンプル・方向切り替え・編集・空入力・エラー�
 
   await page.getByRole('radio', { name: 'Markdown → Excel' }).check();
   await input.fill('"unclosed');
+  await expect(clear).toBeEnabled();
   await expect(page.getByRole('alert')).toContainText('ヘッダー');
   await expect(output).toHaveValue('');
   await page.getByRole('radio', { name: 'Excel → Markdown' }).check();

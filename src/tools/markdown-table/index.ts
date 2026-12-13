@@ -78,7 +78,8 @@ export function mount(container: HTMLElement): () => void {
   const output = view.querySelector<HTMLTextAreaElement>('#table-output')!;
   const copy = view.querySelector<HTMLButtonElement>('[data-copy]')!;
   const download = view.querySelector<HTMLButtonElement>('[data-download]')!;
-  view.querySelector('[data-clear]')!.prepend(createIcon(Trash2));
+  const clear = view.querySelector<HTMLButtonElement>('[data-clear]')!;
+  clear.prepend(createIcon(Trash2));
   copy.prepend(createIcon(Copy));
   download.prepend(createIcon(Download));
   const status = view.querySelector<HTMLElement>('[role="status"]')!;
@@ -190,6 +191,7 @@ export function mount(container: HTMLElement): () => void {
     renderOutput(revision);
   };
   const updateInput = () => {
+    clear.disabled = input.value === '';
     revision++;
     const current = revision;
     status.textContent = '';
@@ -253,7 +255,7 @@ export function mount(container: HTMLElement): () => void {
   view.querySelectorAll<HTMLInputElement>('input[name="table-direction"]').forEach(radio => {
     radio.addEventListener('change', updateDirection, options);
   });
-  view.querySelector('[data-clear]')!.addEventListener('click', () => {
+  clear.addEventListener('click', () => {
     alignmentPage = 0;
     input.value = ''; updateInput(); input.focus();
   }, options);
