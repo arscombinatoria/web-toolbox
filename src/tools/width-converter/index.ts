@@ -1,5 +1,6 @@
-import { Check, CircleAlert, Copy, Trash2 } from 'lucide';
-import { createIcon, setIconMessage } from '../../components/icon';
+import { bindCopyButtons } from '../../components/copy-button';
+import { Copy, Trash2 } from 'lucide';
+import { createIcon } from '../../components/icon';
 import { findTool } from '../../registry';
 import { convertWidth, measureText, type Categories } from './logic';
 import './style.css';
@@ -11,40 +12,40 @@ export function mount(container: HTMLElement): () => void {
   view.innerHTML = `
     <h1 tabindex="-1"></h1>
     <p class="tool-description"></p>
-    <fieldset>
+    <fieldset class="ui-segment">
       <legend>変換方向</legend>
-      <div class="width-options">
+      <div class="ui-segment__options">
         <label><input type="radio" name="width-direction" value="to-half" checked> 全角 → 半角</label>
         <label><input type="radio" name="width-direction" value="to-full"> 半角 → 全角</label>
       </div>
     </fieldset>
-    <fieldset>
+    <div class="width-editors layout-split">
+      <div>
+        <div class="width-editor-heading ui-editor__header">
+          <div class="width-field-label"><label for="width-input">入力</label><span id="width-input-count" class="width-count">0文字 / 0行</span></div>
+          <button type="button" data-clear class="ui-button ui-button--ghost">入力をクリア</button>
+        </div>
+        <textarea id="width-input" rows="8" spellcheck="false" aria-describedby="width-input-count width-privacy" class="ui-textarea"></textarea>
+      </div>
+      <div>
+        <div class="width-editor-heading ui-editor__header">
+          <div class="width-field-label"><label for="width-output">変換結果</label><span id="width-output-count" class="width-count">0文字 / 0行</span></div>
+          <button type="button" data-copy class="ui-button">結果をコピー</button>
+        </div>
+        <textarea id="width-output" rows="8" readonly spellcheck="false" aria-describedby="width-output-count width-copy-help" class="ui-textarea"></textarea>
+        <p id="width-copy-help">結果は選択して手動でもコピーできます。</p>
+      </div>
+    </div>
+    <p class="width-status" role="status" aria-atomic="true"></p>
+    <fieldset class="ui-choice-group">
       <legend>変換対象</legend>
-      <div class="width-options">
+      <div class="ui-choice-grid">
         <label><input type="checkbox" name="alphanumeric" checked> 英数字</label>
         <label><input type="checkbox" name="symbols"> 記号</label>
         <label><input type="checkbox" name="katakana"> カタカナ</label>
         <label><input type="checkbox" name="spaces" checked> スペース</label>
       </div>
     </fieldset>
-    <div class="width-editors">
-      <div>
-        <div class="width-editor-heading">
-          <div class="width-field-label"><label for="width-input">入力</label><span id="width-input-count" class="width-count">0文字 / 0行</span></div>
-          <button type="button" data-clear>入力をクリア</button>
-        </div>
-        <textarea id="width-input" rows="8" spellcheck="false" aria-describedby="width-input-count width-privacy"></textarea>
-      </div>
-      <div>
-        <div class="width-editor-heading">
-          <div class="width-field-label"><label for="width-output">変換結果</label><span id="width-output-count" class="width-count">0文字 / 0行</span></div>
-          <button type="button" data-copy>結果をコピー</button>
-        </div>
-        <textarea id="width-output" rows="8" readonly spellcheck="false" aria-describedby="width-output-count width-copy-help"></textarea>
-        <p id="width-copy-help">結果は選択して手動でもコピーできます。</p>
-      </div>
-    </div>
-    <p class="width-status" role="status" aria-atomic="true"></p>
     <p id="width-privacy">入力・結果は外部送信せず、保存もしません。すべての変換対象をOFFにすると入力をそのまま表示します。</p>
     <details><summary>対応する文字・変換の制約</summary>
       <p>英数字と記号はASCII U+0021–U+007Eと全角U+FF01–U+FF5Eの対応のみです。
@@ -71,8 +72,8 @@ export function mount(container: HTMLElement): () => void {
   const eventOptions = { signal: listeners.signal };
   let disposed = false;
   let composing = false;
-  let revision = 0;
-  let copying = false;
+  const clipboard = bindCopyButtons(status, [{ button: copy, getText: () => output.value }],
+    'コピーできませんでした。変換結果を選択して手動でコピーしてください。');
   const update = () => {
     if (disposed || composing) return;
     const categories: Categories = {
@@ -90,10 +91,9 @@ export function mount(container: HTMLElement): () => void {
     const outputMetrics = measureText(output.value);
     inputCount.textContent = `${inputMetrics.characters}文字 / ${inputMetrics.lines}行`;
     outputCount.textContent = `${outputMetrics.characters}文字 / ${outputMetrics.lines}行`;
-    revision++;
-    status.textContent = '';
+    clipboard.invalidate();
   };
-  input.addEventListener('compositionstart', () => { composing = true; revision++; status.textContent = ''; }, eventOptions);
+  input.addEventListener('compositionstart', () => { composing = true; clipboard.invalidate(); }, eventOptions);
   input.addEventListener('compositionend', () => { composing = false; update(); }, eventOptions);
   input.addEventListener('input', (event) => {
     // 確定直前のinputと、compositionend後の最終inputのどちらの順序にも対応する。
@@ -106,28 +106,11 @@ export function mount(container: HTMLElement): () => void {
     update();
     input.focus();
   }, eventOptions);
-  copy.addEventListener('click', async () => {
-    if (disposed || copying) return;
-    const current = revision;
-    copying = true;
-    copy.disabled = true;
-    status.textContent = '';
-    try {
-      await navigator.clipboard.writeText(output.value);
-      if (!disposed && current === revision) setIconMessage(status, Check, 'コピーしました。');
-    } catch {
-      if (!disposed && current === revision) {
-        setIconMessage(status, CircleAlert, 'コピーできませんでした。変換結果を選択して手動でコピーしてください。');
-      }
-    } finally {
-      copying = false;
-      if (!disposed) copy.disabled = false;
-    }
-  }, eventOptions);
   container.append(view);
   update();
   return () => {
     disposed = true;
+    clipboard.dispose();
     listeners.abort();
     view.remove();
   };

@@ -16,3 +16,5 @@
 .rdap-server { display: block; overflow-wrap: anywhere; }
 .rdap-server-list { margin-top: var(--space-3); }
 @container (max-width: 30rem) { .rdap-tool dl { grid-template-columns: minmax(0, 1fr); } .rdap-tool dd { margin-bottom: var(--space-1); } }
+.rdap-tool h2 { padding-bottom: .5rem; border-bottom: 1px solid var(--border); }
+.rdap-tool dd { font-variant-numeric: tabular-nums; }

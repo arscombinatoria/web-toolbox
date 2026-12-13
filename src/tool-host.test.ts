@@ -12,7 +12,7 @@ function deferred() {
 }
 
 function tool(id: string, load: ToolDefinition['load']): ToolDefinition {
-  return { id, name: id, description: id, category: 'network', icon: Globe, load };
+  return { id, name: id, description: id, category: 'network', layout: 'compact', icon: Globe, load };
 }
 
 describe('ツールのライフサイクル', () => {
@@ -203,4 +203,22 @@ it('遷移操作の一時入力をマウントに渡す', async () => {
   await host.show(tool('rdap-lookup', async () => ({ mount })), '8.8.8.8');
   expect(mount).toHaveBeenCalledWith(container, '8.8.8.8');
   host.destroy();
+});
+
+it('読み込み中も現在の画面幅を使い、古い失敗や破棄で設定を残さない', async () => {
+  const container = document.createElement('div');
+  const host = createToolHost(container);
+  const pending = deferred();
+  const first = host.show(tool('a', () => pending.promise));
+  expect(container.dataset.layout).toBe('compact');
+  await host.show(null);
+  pending.reject(new Error('offline'));
+  await first;
+  expect(container.dataset.layout).toBe('wide');
+  await host.show(undefined);
+  expect(container.dataset.layout).toBe('standard');
+  await host.show(tool('b', async () => { throw new Error('offline'); }));
+  expect(container.dataset.layout).toBe('standard');
+  host.destroy();
+  expect(container.dataset.layout).toBeUndefined();
 });

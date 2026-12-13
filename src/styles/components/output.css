@@ -1,0 +1,18 @@
+.layout-split { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--space-xl); }
+.layout-split > div { min-width: 0; }
+.ui-editor__header { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); min-height: var(--control-touch); }
+.layout-split textarea.ui-textarea {
+  display: block;
+  width: 100%;
+  min-height: 14rem;
+  margin: var(--space-sm) 0;
+  padding: var(--space-lg);
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 42rem) {
+  .layout-split { grid-template-columns: minmax(0,1fr); gap: var(--space-lg); }
+  .layout-split textarea.ui-textarea { min-height: 10rem; }
+}

@@ -49,6 +49,7 @@
   opacity: 0;
   pointer-events: none;
 }
-@container (max-width: 39rem) {
+@container (width < 46rem) {
   .mermaid-columns { grid-template-columns: minmax(0, 1fr); }
 }
+@container (min-width: 60rem) { .mermaid-columns { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }

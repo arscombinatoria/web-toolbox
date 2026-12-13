@@ -171,7 +171,7 @@ describe('構文・警告・安全性・負荷', () => {
 });
 
 it('SVGに既存の両テーマのトークンと全面の不透明な背景を内包する', () => {
-  const themeCss = readFileSync('src/styles/main.css', 'utf8');
+  const themeCss = readFileSync('src/styles/tokens.css', 'utf8');
   const { document } = diagram('(?<x>a+)?(?=b)\\k<x>');
   const style = document.querySelector('style')!.textContent!;
   for (const [siteSelector, svgSelector] of [[':root', 'svg'], [':root[data-theme="dark"]', 'svg[data-theme="dark"]']]) {

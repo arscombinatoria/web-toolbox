@@ -14,8 +14,8 @@ export function mount(container: HTMLElement): () => void {
       <div id="pg-results"></div>
       <div id="pg-strength" hidden><span class="pg-meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong></strong></div>
       <div class="pg-actions">
-        <button id="pg-regenerate">再生成</button>
-        <button id="pg-all" hidden>すべてコピー</button>
+        <button id="pg-regenerate" class="ui-button ui-button--primary ui-button--large">再生成</button>
+        <button id="pg-all" hidden class="ui-button">すべてコピー</button>
       </div>
       <div role="status"></div>
       <div role="alert" id="pg-errors"></div>
@@ -24,7 +24,7 @@ export function mount(container: HTMLElement): () => void {
       <div class="pg-line">
         <label for="pg-length">文字数</label>
         <input type="range" aria-label="文字数スライダー" min="8" max="128" value="20">
-        <input id="pg-length" type="number" min="8" max="128" value="20">
+        <input id="pg-length" type="number" min="8" max="128" value="20" class="ui-input">
       </div>
       <fieldset id="pg-characterTypes">
         <legend>使用する文字（各1文字以上）</legend>
@@ -35,19 +35,19 @@ export function mount(container: HTMLElement): () => void {
           <label><input type="checkbox" id="pg-symbols" checked> 記号</label>
         </div>
       </fieldset>
-      <label for="pg-customSymbols">使用する記号</label>
       <div class="pg-line">
-        <input id="pg-customSymbols" type="text" spellcheck="false" autocapitalize="off">
-        <button type="button" id="pg-restore">記号を初期化</button>
+        <label for="pg-customSymbols">使用する記号</label>
+        <button type="button" id="pg-restore" class="ui-button ui-button--ghost">記号を初期化</button>
       </div>
+      <input id="pg-customSymbols" type="text" spellcheck="false" autocapitalize="off" class="ui-input">
       <label><input id="pg-excludeAmbiguous" type="checkbox"> 紛らわしい文字を除外する（0 O o 1 I l）</label>
       <details>
-        <summary>詳細設定</summary>
+        <summary>詳細設定<span class="ui-badge" hidden>変更あり</span></summary>
         <label for="pg-excludedCharacters">除外する文字</label>
-        <input id="pg-excludedCharacters" type="text" spellcheck="false" autocapitalize="off">
-        <label>生成件数 <input id="pg-count" type="number" min="1" max="100" value="1"> 件（最大100件）</label>
+        <input id="pg-excludedCharacters" type="text" spellcheck="false" autocapitalize="off" class="ui-input">
+        <label>生成件数 <input id="pg-count" type="number" min="1" max="100" value="1" class="ui-input"> 件（最大100件）</label>
       </details>
-      <button type="button" id="pg-reset">設定を初期化</button>
+      <button type="button" id="pg-reset" class="ui-button ui-button--ghost">設定を初期化</button>
     </form>
     <p>強度は生成条件から計算したランダム性の目安です。サービスごとに異なるパスワードを使ってください。</p>
     <p>このツールはブラウザ内で生成し、結果を送信・保存しません。コピーした内容は端末のクリップボード履歴に残る場合があります。</p>`;
@@ -131,6 +131,7 @@ export function mount(container: HTMLElement): () => void {
       area.autocapitalize = 'off';
       area.value = password;
       const button = document.createElement('button');
+      button.className = 'ui-button';
       button.dataset.index = String(index);
       button.setAttribute('aria-label', prefix + 'パスワードをコピー');
       button.append(createIcon(Copy), 'コピー');
@@ -150,6 +151,7 @@ export function mount(container: HTMLElement): () => void {
   }
 
   function update(delay = false) {
+    get('.ui-badge').hidden = field('count').valueAsNumber === defaults.count && !field('excludedCharacters').value;
     version++;
     window.clearTimeout(timer);
     // 旧結果はすぐに破棄し、再生成待ちの間はフォームの位置を保つ。

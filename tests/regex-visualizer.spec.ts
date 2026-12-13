@@ -313,7 +313,7 @@ test('テーマ変更は再解析せず、表示と保存SVGの配色・構造�
       const css = getComputedStyle(document.documentElement);
       return Object.fromEntries(['page', 'surface', 'text', 'muted', 'border', 'accent', 'accent-soft'].map(token => [token, css.getPropertyValue(`--${token}`).trim()]));
     });
-    expect(await page.locator('.regex-canvas').evaluate(node => getComputedStyle(node).backgroundColor)).toBe(theme === 'dark' ? 'rgb(19, 25, 34)' : 'rgb(248, 250, 252)');
+    expect(await page.locator('.regex-canvas').evaluate(node => getComputedStyle(node).backgroundColor)).toBe(theme === 'dark' ? 'rgb(15, 23, 42)' : 'rgb(248, 250, 252)');
     const event = page.waitForEvent('download'); await download.click();
     const saved = await readFile((await (await event).path())!, 'utf8');
     expect(saved).toBe(displayed);

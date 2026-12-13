@@ -31,7 +31,7 @@ export function mount(container: HTMLElement): () => void {
         <label for="jwt-input">JWT入力</label><textarea id="jwt-input" rows="5" spellcheck="false" autocomplete="off" aria-describedby="jwt-privacy jwt-sample"></textarea>
         <p class="jwt-decode-state" data-decode-state="empty"><span data-decode-icon aria-hidden="true"></span><span data-decode-label>未入力</span></p>
         <span class="jwt-signature-summary" data-signature-summary hidden></span>
-        <button type="button" data-clear>入力をクリア</button>
+        <button type="button" data-clear class="ui-button ui-button--ghost">入力をクリア</button>
         <p id="jwt-sample">初回表示には署名検証を試せるサンプルJWTとデモ用Secretを設定しています。デモ用Secretは公開された学習用キーであり、実際の認証システムでは使用できません。</p>
         <p role="alert" data-error></p>
       </section>
@@ -43,8 +43,8 @@ export function mount(container: HTMLElement): () => void {
         <h2 id="jwt-decoded-title">Decoded</h2>
         <p data-meta></p>
         <div class="jwt-editors">
-          <div><label for="jwt-header">Header</label><textarea id="jwt-header" rows="4" readonly spellcheck="false"></textarea><button type="button" data-copy="header">Headerをコピー</button></div>
-          <div><label for="jwt-payload">Payload</label><textarea id="jwt-payload" rows="6" readonly spellcheck="false"></textarea><button type="button" data-copy="payload">Payloadをコピー</button></div>
+          <div><label for="jwt-header">Header</label><textarea id="jwt-header" rows="4" readonly spellcheck="false"></textarea><button type="button" data-copy="header" class="ui-button">Headerをコピー</button></div>
+          <div><label for="jwt-payload">Payload</label><textarea id="jwt-payload" rows="6" readonly spellcheck="false"></textarea><button type="button" data-copy="payload" class="ui-button">Payloadをコピー</button></div>
         </div>
         <p>結果は選択して手動でもコピーできます。</p>
         <p role="status" data-copy-status></p>
@@ -54,7 +54,7 @@ export function mount(container: HTMLElement): () => void {
           <div data-secret-fields><label for="jwt-secret">共有Secret</label><input id="jwt-secret" type="text" autocomplete="off" spellcheck="false">
             <label for="jwt-encoding">Secret形式</label><select id="jwt-encoding"><option value="utf8">UTF-8</option><option value="base64">Base64をデコード</option></select></div>
           <div data-public-fields hidden><label for="jwt-public">公開鍵（SPKI PEM）</label><textarea id="jwt-public" rows="6" autocomplete="off" spellcheck="false"></textarea></div>
-          <div class="jwt-verification-result"><button type="button" data-verify>検証</button><div class="jwt-verification-status" data-verification-status role="status" aria-atomic="true"><p class="jwt-verification-badge" data-state="idle" data-verification><span data-verification-icon aria-hidden="true"></span><span data-verification-label>未検証</span></p><p class="jwt-verification-detail" data-verification-detail hidden></p></div></div>
+          <div class="jwt-verification-result"><button type="button" data-verify class="ui-button ui-button--primary">検証</button><div class="jwt-verification-status" data-verification-status role="status" aria-atomic="true"><p class="jwt-verification-badge" data-state="idle" data-verification><span data-verification-icon aria-hidden="true"></span><span data-verification-label>未検証</span></p><p class="jwt-verification-detail" data-verification-detail hidden></p></div></div>
           <p>署名一致は、指定キーに対する署名のみの確認です。発行者・Audience・有効期間などを含むJWT全体の信頼性は保証しません。alg: noneはデコードのみ。jku・x5u・kidからの取得、JWKS取得は行いません。</p>
         </section>
       </section>
