@@ -8,6 +8,7 @@ const pages = [
   { id: 'markdown-table', name: 'Markdown表変換' },
   { id: 'regex-visualizer', name: '正規表現ビジュアライザー' },
   { id: 'jwt-debugger', name: 'JWTデバッガー' },
+  { id: 'password-generator', name: 'パスワード生成' },
   { id: 'datetime', name: '日時・UTC変換' },
   { id: 'image-converter', name: '画像変換' },
   { id: 'mermaid-image', name: 'Mermaid → 画像' },
