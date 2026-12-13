@@ -39,7 +39,7 @@ export function mount(container: HTMLElement): () => void {
     <p class="width-status" role="status" aria-atomic="true"></p>
     <fieldset class="ui-choice-group">
       <legend>変換対象</legend>
-      <div class="ui-choice-grid">
+      <div class="ui-choice-list">
         <label><input type="checkbox" name="alphanumeric" checked> 英数字</label>
         <label><input type="checkbox" name="symbols"> 記号</label>
         <label><input type="checkbox" name="katakana"> カタカナ</label>
