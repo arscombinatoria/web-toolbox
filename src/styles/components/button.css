@@ -21,8 +21,13 @@
 }
 .ui-button--primary:hover:enabled { background: var(--accent-hover); }
 .ui-button--primary:active:enabled { background: var(--accent-active); }
-.ui-button--ghost { background: transparent; border-color: transparent; color: var(--muted); }
-.ui-button--ghost:hover:enabled { color: var(--text); background: var(--hover); }
+.ui-button--ghost {
+  background: transparent;
+  border-color: var(--control-border);
+  border-color: color-mix(in srgb, var(--control-border) 92%, var(--surface));
+  color: var(--text);
+}
+.ui-button--ghost:hover:enabled { border-color: var(--control-border); background: var(--hover); }
 .ui-button--danger { color: var(--danger); background: var(--danger-soft); border-color: currentColor; }
 .ui-button--large { min-height: 3rem; font-size: var(--font-md); }
 @media (pointer: coarse) {
