@@ -20,7 +20,7 @@ export function mount(container: HTMLElement): () => void {
         <label for="datetime-zone">入力タイムゾーン<select id="datetime-zone" class="ui-select"><option>JST</option><option>UTC</option></select></label>
         <label for="datetime-date">詳細の日付<input id="datetime-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-help datetime-error" class="ui-input"></label>
         <label for="datetime-time">詳細の時刻<input id="datetime-time" type="text" placeholder="HH:mm:ss" autocomplete="off" spellcheck="false" aria-describedby="datetime-help datetime-error" class="ui-input"></label>
-      </div><button type="button" data-now class="ui-button">現在時刻を入力</button>
+      </div><button type="button" data-now class="ui-button ui-button--secondary">現在時刻を入力</button>
       <p id="datetime-error" role="alert"></p><div class="datetime-results"></div>
       <p role="status" aria-atomic="true"></p>
       <p class="datetime-help">ISO 8601・Unix timeは出力専用です。結果は選択して手動コピーできます。入力・結果は外部送信・保存しません。</p>
@@ -29,14 +29,14 @@ export function mount(container: HTMLElement): () => void {
   tableSection.setAttribute('aria-labelledby', 'datetime-table-title');
   tableSection.innerHTML = `
     <h2 id="datetime-table-title">JST ↔ UTC 24時間対応表</h2>
-    <div class="datetime-controls"><label for="datetime-table-date">対応表の日付（JST）<input id="datetime-table-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-table-help datetime-table-error" class="ui-input"></label><button type="button" data-today class="ui-button ui-button--ghost">今日へ戻る</button></div>
+    <div class="datetime-controls"><label for="datetime-table-date">対応表の日付（JST）<input id="datetime-table-date" type="text" placeholder="YYYY-MM-DD" autocomplete="off" spellcheck="false" aria-describedby="datetime-table-help datetime-table-error" class="ui-input"></label><button type="button" data-today class="ui-button ui-button--tertiary">今日へ戻る</button></div>
     <p id="datetime-table-help" class="datetime-help">日付はYYYY-MM-DDで入力してください。時刻を選ぶと上の詳細変換欄に反映します。</p>
     <p id="datetime-table-error" role="alert"></p>
     <div class="datetime-tables">
       <table><caption>JST 00:00〜11:00</caption><thead><tr><th scope="col">JST</th><th scope="col">UTC</th><th scope="col">日付</th></tr></thead><tbody></tbody></table>
       <table><caption>JST 12:00〜23:00</caption><thead><tr><th scope="col">JST</th><th scope="col">UTC</th><th scope="col">日付</th></tr></thead><tbody></tbody></table>
     </div>
-    <button type="button" data-back-to-detail class="ui-button">詳細変換欄へ戻る</button>`;
+    <button type="button" data-back-to-detail class="ui-button ui-button--secondary">詳細変換欄へ戻る</button>`;
   view.append(tableSection);
   const get = <T extends Element = HTMLElement>(selector: string) => view.querySelector<T>(selector)!;
   const tool = findTool('datetime')!;
@@ -60,7 +60,7 @@ export function mount(container: HTMLElement): () => void {
     const output = document.createElement('input');
     output.className = 'ui-input'; output.id = label.htmlFor; output.readOnly = true;
     const copy = document.createElement('button');
-    copy.className = 'ui-button'; copy.type = 'button'; copy.textContent = 'コピー'; copy.setAttribute('aria-label', `${labelText}をコピー`);
+    copy.className = 'ui-button ui-button--secondary'; copy.type = 'button'; copy.textContent = 'コピー'; copy.setAttribute('aria-label', `${labelText}をコピー`);
     copy.prepend(createIcon(Copy));
     row.append(label, output, copy); get('.datetime-results').append(row);
     return { key, output, copy };

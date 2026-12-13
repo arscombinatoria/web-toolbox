@@ -70,7 +70,7 @@ export function mount(container: HTMLElement): () => void {
       <div class="image-comparison-area">
         <div class="image-replace">
           <p class="image-info"><strong class="image-filename"></strong><span class="image-file-details"></span></p>
-          <button type="button" class="ui-button image-change" aria-describedby="image-drop-hint">画像を変更</button>
+          <button type="button" class="ui-button ui-button--secondary image-change" aria-describedby="image-drop-hint">画像を変更</button>
           <span id="image-drop-hint" class="image-drop-hint">比較エリアへのドロップでも変更できます</span>
         </div>
         <div class="image-view-tools" role="group" aria-label="表示倍率">
@@ -108,8 +108,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note">可逆時は品質100・アルファ品質100・4:4:4で符号化します。設定を100・100・4:4:4にした場合も可逆です。8-bit sRGBに正規化したRGBA画素を保持します。再表示時はブラウザの色管理やアルファ処理で変わる場合があります。速度の値を下げると処理が遅くなり、大きな画像ほど時間とメモリを使います。</p>
                 <p class="image-avif-status" role="status" aria-atomic="true"></p>
                 <div class="image-avif-actions">
-                  <button type="button" class="image-avif-cancel" hidden aria-label="${label}側のAVIF変換を中止">AVIF変換を中止</button>
-                  <button type="button" class="image-avif-retry" hidden aria-label="${label}側のAVIF変換を再試行">AVIF変換を再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-avif-cancel" hidden aria-label="${label}側のAVIF変換を中止">AVIF変換を中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-avif-retry" hidden aria-label="${label}側のAVIF変換を再試行">AVIF変換を再試行</button>
                 </div>
               </div>
               <div class="image-mozjpeg-settings" hidden>
@@ -122,8 +122,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note">非可逆圧縮です。透明部分は白になります。大きな画像や設定によって変換に時間がかかります。</p>
                 <p class="image-mozjpeg-status" role="status" aria-atomic="true"></p>
                 <div class="image-mozjpeg-actions">
-                  <button type="button" class="image-mozjpeg-cancel" hidden aria-label="${label}側のMozJPEG変換を中止">MozJPEG変換を中止</button>
-                  <button type="button" class="image-mozjpeg-retry" hidden aria-label="${label}側のMozJPEG変換を再試行">MozJPEG変換を再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-mozjpeg-cancel" hidden aria-label="${label}側のMozJPEG変換を中止">MozJPEG変換を中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-mozjpeg-retry" hidden aria-label="${label}側のMozJPEG変換を再試行">MozJPEG変換を再試行</button>
                 </div>
               </div>
               <div class="image-jpegli-settings" hidden>
@@ -143,8 +143,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note" id="image-jpegli-note-${id}">Distanceは小さいほど高画質です。Qualityの数値と実際の画質の関係はエンコーダーごとに異なります。非可逆圧縮で、透明部分は白になります。</p>
                 <p class="image-jpegli-status" role="status" aria-atomic="true"></p>
                 <div class="image-jpegli-actions">
-                  <button type="button" class="image-jpegli-cancel" hidden aria-label="${label}側のJpegli変換を中止">Jpegli変換を中止</button>
-                  <button type="button" class="image-jpegli-retry" hidden aria-label="${label}側のJpegli変換を再試行">Jpegli変換を再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-jpegli-cancel" hidden aria-label="${label}側のJpegli変換を中止">Jpegli変換を中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-jpegli-retry" hidden aria-label="${label}側のJpegli変換を再試行">Jpegli変換を再試行</button>
                 </div>
               </div>
               <div class="image-webp-settings" hidden>
@@ -156,8 +156,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note">可逆圧縮は8-bit sRGBに正規化したRGBA画素を保持します。可逆時の圧縮効率は圧縮処理にかける労力を調整します。メソッドは0が高速側、6が圧縮効率重視側です。高い値で出力が小さくなるとは限りません。Sharp YUVは非可逆時に色変換の精度を高めます。画像や設定によって処理時間とメモリ使用量が増えることがあります。</p>
                 <p class="image-webp-status" role="status" aria-atomic="true"></p>
                 <div class="image-webp-actions">
-                  <button type="button" class="image-webp-cancel" hidden aria-label="${label}側のWebP変換を中止">WebP変換を中止</button>
-                  <button type="button" class="image-webp-retry" hidden aria-label="${label}側のWebP変換を再試行">WebP変換を再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-webp-cancel" hidden aria-label="${label}側のWebP変換を中止">WebP変換を中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-webp-retry" hidden aria-label="${label}側のWebP変換を再試行">WebP変換を再試行</button>
                 </div>
               </div>
               <div class="image-jp2-settings" hidden>
@@ -170,8 +170,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note" id="image-jp2-note-${id}">PSNRは大きいほど高画質です。圧縮率は非圧縮の画素データを基準とし、大きいほど強く圧縮します。どちらも目標値で、実測値は画像によって変わります。非可逆圧縮では透明度も変わる場合があります。可逆圧縮は正規化された8-bit sRGB RGBA画素を保持します。ブラウザでの読み込み・再表示時はアルファ処理で画素値が変わる場合があります。</p>
                 <p class="image-jp2-status" role="status" aria-atomic="true"></p>
                 <div class="image-jp2-actions">
-                  <button type="button" class="image-jp2-cancel" hidden aria-label="${label}側のJPEG 2000変換を中止">JPEG 2000変換を中止</button>
-                  <button type="button" class="image-jp2-retry" hidden aria-label="${label}側のJPEG 2000変換を再試行">JPEG 2000変換を再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-jp2-cancel" hidden aria-label="${label}側のJPEG 2000変換を中止">JPEG 2000変換を中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-jp2-retry" hidden aria-label="${label}側のJPEG 2000変換を再試行">JPEG 2000変換を再試行</button>
                 </div>
               </div>
               <div class="image-jxl-settings" hidden>
@@ -183,8 +183,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note">アルファは常に可逆圧縮します。可逆圧縮をオンにすると、8-bit sRGBに正規化したRGBA画素をすべて保持します。</p>
                 <p class="image-jxl-status" role="status" aria-atomic="true"></p>
                 <div class="image-jxl-actions">
-                  <button type="button" class="image-jxl-cancel" hidden aria-label="${label}側のJPEG XL変換を中止">JPEG XL変換を中止</button>
-                  <button type="button" class="image-jxl-retry" hidden aria-label="${label}側のJPEG XL変換を再試行">JPEG XL変換を再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-jxl-cancel" hidden aria-label="${label}側のJPEG XL変換を中止">JPEG XL変換を中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-jxl-retry" hidden aria-label="${label}側のJPEG XL変換を再試行">JPEG XL変換を再試行</button>
                 </div>
               </div>
               <div class="image-oxipng-settings" hidden>
@@ -196,8 +196,8 @@ export function mount(container: HTMLElement): () => void {
                 <p class="image-note">レベル5・6は処理に時間がかかる場合があります。高いレベルが常に小さくなるとは限りません。有効にすると、完全透明な画素のRGB値が変わる場合があります。</p>
                 <p class="image-oxipng-status" role="status" aria-atomic="true"></p>
                 <div class="image-oxipng-actions">
-                  <button type="button" class="image-oxipng-cancel" hidden aria-label="${label}側のOxipngを中止">Oxipngを中止</button>
-                  <button type="button" class="image-oxipng-retry" hidden aria-label="${label}側のOxipngを再試行">Oxipngを再試行</button>
+                  <button type="button" class="ui-button ui-button--secondary image-oxipng-cancel" hidden aria-label="${label}側のOxipngを中止">Oxipngを中止</button>
+                  <button type="button" class="ui-button ui-button--secondary image-oxipng-retry" hidden aria-label="${label}側のOxipngを再試行">Oxipngを再試行</button>
                 </div>
               </div>
               <div class="image-metrics" role="group" aria-label="${label}側の変換結果">
@@ -224,8 +224,8 @@ export function mount(container: HTMLElement): () => void {
           <input type="checkbox" aria-describedby="image-evaluation-cost" checked>画質の自動評価
         </label>
         <div class="image-evaluation-actions" hidden>
-          <button type="button" class="image-evaluate" disabled>画質を評価</button>
-          <button type="button" class="image-evaluation-cancel" disabled>評価を中止</button>
+          <button type="button" class="ui-button ui-button--secondary image-evaluate" disabled>画質を評価</button>
+          <button type="button" class="ui-button ui-button--secondary image-evaluation-cancel" disabled>評価を中止</button>
         </div>
       </div>
       <p class="image-evaluation-status" role="status" aria-atomic="true"></p>

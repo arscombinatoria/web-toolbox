@@ -148,7 +148,6 @@
 .image-result[data-change="increase"] .image-size-change { color: var(--image-increased); }
 .image-result[data-change="same"] .image-size-change { color: var(--muted); }
 .image-save { width: 100%; min-height: 2.75rem; }
-.image-save:disabled { opacity: .55; cursor: default; }
 .image-evaluation { margin-top: var(--space-2); padding-block-start: var(--space-1); border-top: 1px solid var(--border); }
 .image-evaluation h2 { margin: 0 0 var(--space-1); font-size: 1rem; }
 .image-evaluation-controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -159,7 +158,6 @@
 .image-evaluation p:empty { margin: 0; }
 .image-evaluation-status, .image-evaluation-limit { font-size: .875rem; }
 .image-evaluation button { min-height: 2.75rem; }
-.image-evaluation button:disabled { opacity: .55; cursor: default; }
 .image-score-guide { margin-top: var(--space-1); }
 .image-score-guide summary { width: fit-content; color: var(--accent); cursor: pointer; }
 .image-score-guide summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

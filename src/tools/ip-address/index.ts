@@ -20,7 +20,7 @@ export function mount(container: HTMLElement): () => void {
   view.innerHTML = `
     <div class="ip-heading">
       <h1 tabindex="-1"></h1>
-      <button type="button" data-refresh class="ui-button">再取得</button>
+      <button type="button" data-refresh class="ui-button ui-button--primary">再取得</button>
     </div>
     <p class="tool-description"></p>
     ${(['IPv4', 'IPv6'] as const).map((version) => `
@@ -30,7 +30,7 @@ export function mount(container: HTMLElement): () => void {
           ? `<input id="${version}-result" class="ip-result" readonly placeholder="未取得" spellcheck="false">`
           : `<textarea id="${version}-result" class="ip-result" readonly rows="1" placeholder="未取得" spellcheck="false"></textarea>`}
         <div class="ip-actions">
-          <button type="button" data-copy aria-label="${version}をコピーする" disabled class="ui-button">コピーする</button>
+          <button type="button" data-copy aria-label="${version}をコピーする" disabled class="ui-button ui-button--secondary">コピーする</button>
           <a data-rdap data-tool-id="rdap-lookup" hidden>登録情報を検索</a>
         </div>
         <p class="ip-status" role="status" aria-atomic="true"></p>

@@ -3,7 +3,6 @@
 .table-editors label { display: block; font-weight: 600; }
 .table-tool p:not(.tool-description), .table-tool details { font-size: 0.875rem; color: var(--muted); }
 .table-status { min-height: 1.7em; }
-.table-tool button:disabled { opacity: 0.55; cursor: default; }
 .table-tool summary { cursor: pointer; }
 .table-format-options { margin-bottom: var(--space-3); }
 .table-alignments { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-2); }

@@ -21,8 +21,8 @@ export function mount(container: HTMLElement): () => void {
       <p data-alignment-range hidden></p>
       <div data-alignments class="table-alignments"></div>
       <nav data-alignment-pagination class="table-alignment-pagination" aria-label="配置設定の列ページ" hidden>
-        <button type="button" data-previous-page class="ui-button">前の50列</button>
-        <button type="button" data-next-page class="ui-button">次の50列</button>
+        <button type="button" data-previous-page class="ui-button ui-button--secondary">前の50列</button>
+        <button type="button" data-next-page class="ui-button ui-button--secondary">次の50列</button>
       </nav>
       <label class="table-padding-option"><input type="checkbox" data-padding> 列幅を揃える</label>
       <p data-padding-warning hidden>列幅調整用の空白が追加されます。Excelへ再変換する際に、追加された空白がセルの内容として残る場合があります。</p>
@@ -31,7 +31,7 @@ export function mount(container: HTMLElement): () => void {
       <div>
         <div class="table-editor-heading ui-editor__header">
           <label for="table-input">入力</label>
-          <button type="button" data-clear class="ui-button ui-button--ghost">入力をクリア</button>
+          <button type="button" data-clear class="ui-button ui-button--tertiary">入力をクリア</button>
         </div>
         <p id="table-input-help"></p>
         <textarea id="table-input" rows="8" spellcheck="false" aria-describedby="table-input-help table-error" class="ui-textarea"></textarea>
@@ -40,8 +40,8 @@ export function mount(container: HTMLElement): () => void {
         <div class="table-editor-heading ui-editor__header">
           <label for="table-output">変換結果</label>
           <div class="table-actions">
-            <button type="button" data-copy class="ui-button">結果をコピー</button>
-            <button type="button" data-download class="ui-button">Excelをダウンロード</button>
+            <button type="button" data-copy class="ui-button ui-button--primary">結果をコピー</button>
+            <button type="button" data-download class="ui-button ui-button--secondary">Excelをダウンロード</button>
           </div>
         </div>
         <p id="table-output-help"></p>

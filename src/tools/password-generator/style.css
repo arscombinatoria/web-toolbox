@@ -35,7 +35,6 @@
 .pg-row { color: var(--muted); font-variant-numeric: tabular-nums; }
 .pg textarea { font-size: 1.15rem; resize: none; overflow-wrap: anywhere; background: var(--page); }
 .pg button { flex: none; justify-self: start; padding-inline: .85rem; }
-.pg button:disabled { opacity: .6; cursor: default; }
 #pg-results { max-height: 24rem; overflow: auto; padding: .25rem; }
 #pg-strength { margin: .75rem .25rem; font-size: .875rem; flex-wrap: wrap; }
 .pg-meter { display: flex; flex: 1; gap: .25rem; min-width: 4rem; }

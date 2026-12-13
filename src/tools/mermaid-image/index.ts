@@ -32,7 +32,7 @@ export function mount(container: HTMLElement): () => void {
         <p id="mermaid-help">対応：フローチャート／シーケンス図。フローチャートでは改行と基本の装飾も使えます。</p>
         <textarea id="mermaid-source" aria-describedby="mermaid-help" spellcheck="false"
           autocapitalize="off" autocomplete="off" placeholder="flowchart TD&#10;  A[開始] --> B[完了]"></textarea>
-        <button type="button" class="ui-button mermaid-sample">サンプルを入れる</button>
+        <button type="button" class="ui-button ui-button--secondary mermaid-sample">サンプルを入れる</button>
         <details class="mermaid-support">
           <summary>対応範囲</summary>
           <p>フローチャート（<code>flowchart</code> / <code>graph</code>）とシーケンス図（<code>sequenceDiagram</code>）に対応します。単独の Markdown Mermaid コードフェンスも貼り付けられます。</p>
@@ -60,8 +60,8 @@ export function mount(container: HTMLElement): () => void {
               <option value="2">2×</option>
             </select>
           </label>
-          <button type="button" data-svg disabled class="ui-button">SVG を保存</button>
-          <button type="button" data-png disabled class="ui-button">PNG を保存</button>
+          <button type="button" data-svg disabled class="ui-button ui-button--secondary">SVG を保存</button>
+          <button type="button" data-png disabled class="ui-button ui-button--primary">PNG を保存</button>
         </div>
         <p class="mermaid-status" role="status"></p>
       </section>

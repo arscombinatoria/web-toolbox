@@ -5,6 +5,10 @@
   color-scheme: light;
   --surface-subtle: #f1f5f9;
   --control-border: #738399;
+  --button-secondary-bg: #dbe5f0;
+  --button-secondary-hover: #cbd9ea;
+  --button-secondary-active: #b9cde3;
+  --button-tertiary-border: #7e8da1;
   --accent-hover: #1d4ed8;
   --accent-active: #1e40af;
   --on-accent: #fff;
@@ -56,6 +60,10 @@
   color-scheme: dark;
   --surface-subtle: #1e293b;
   --control-border: #7c8ca1;
+  --button-secondary-bg: #33455f;
+  --button-secondary-hover: #405472;
+  --button-secondary-active: #4b6080;
+  --button-tertiary-border: #748398;
   --accent-hover: #b7cdff;
   --accent-active: #759cff;
   --on-accent: #0f172a;
@@ -78,6 +86,10 @@
     color-scheme: dark;
     --surface-subtle: #1e293b;
     --control-border: #7c8ca1;
+    --button-secondary-bg: #33455f;
+    --button-secondary-hover: #405472;
+    --button-secondary-active: #4b6080;
+    --button-tertiary-border: #748398;
     --accent-hover: #b7cdff;
     --accent-active: #759cff;
     --on-accent: #0f172a;

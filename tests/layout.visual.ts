@@ -22,3 +22,37 @@ for (const [width, colorScheme] of [[1360, 'light'], [320, 'dark']] as const) {
     }
   });
 }
+
+for (const width of [320, 768, 1360, 1920]) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test.describe(`Markdown表変換 ${width}px ${colorScheme}`, () => {
+      test.use({ viewport: { width, height: 900 }, colorScheme });
+      test('入力状態ごとの操作ボタン', async ({ page }) => {
+        await page.goto('./?tool=markdown-table');
+        const clear = page.getByRole('button', { name: '入力をクリア' });
+        const input = page.locator('#table-input');
+        const capture = (state: string) => expect(page).toHaveScreenshot(
+          `table-${width}-${colorScheme}-${state}.png`, { fullPage: true },
+        );
+        await expect(page.locator('[data-copy]')).toBeEnabled();
+        await capture('sample');
+        await input.focus();
+        await page.keyboard.press('Shift+Tab');
+        await expect(clear).toBeFocused();
+        await capture('focus');
+        await clear.press('Enter');
+        await expect(input).toBeFocused();
+        await expect(clear).toBeDisabled();
+        await capture('empty');
+        await input.fill('"unclosed');
+        await expect(page.getByRole('alert')).toContainText('ヘッダー');
+        await capture('error');
+        await input.fill('品名\t数量\nりんご\t3');
+        await page.getByRole('radio', { name: 'Excel → Markdown' }).check();
+        await expect(page.locator('[data-download]')).toBeHidden();
+        await expect(page.locator('[data-copy]')).toBeEnabled();
+        await capture('markdown');
+      });
+    });
+  }
+}

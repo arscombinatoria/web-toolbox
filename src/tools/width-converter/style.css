@@ -3,7 +3,6 @@
 .width-count { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
 .width-tool p:not(.tool-description), .width-tool details { font-size: 0.875rem; color: var(--muted); }
 .width-status { min-height: 1.7em; }
-.width-tool button:disabled { opacity: 0.55; cursor: default; }
 .width-tool summary { cursor: pointer; }
 
 @media (max-width: 759px) {

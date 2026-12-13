@@ -10,9 +10,9 @@
   line-height: 1.5;
   border-radius: var(--radius-md);
   border-color: var(--control-border);
-  transition: background-color var(--duration-fast), border-color var(--duration-fast);
+  transition: background-color var(--duration-fast), border-color var(--duration-fast), color var(--duration-fast);
 }
-.ui-button:disabled { opacity: .55; cursor: not-allowed; }
+.ui-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ui-button.ui-button--primary {
   background: var(--accent);
   color: var(--on-accent);
@@ -21,14 +21,33 @@
 }
 .ui-button--primary:hover:enabled { background: var(--accent-hover); }
 .ui-button--primary:active:enabled { background: var(--accent-active); }
-.ui-button--ghost {
-  background: transparent;
-  border-color: var(--control-border);
-  border-color: color-mix(in srgb, var(--control-border) 92%, var(--surface));
+.ui-button.ui-button--secondary {
+  background: var(--button-secondary-bg);
   color: var(--text);
 }
-.ui-button--ghost:hover:enabled { border-color: var(--control-border); background: var(--hover); }
-.ui-button--danger { color: var(--danger); background: var(--danger-soft); border-color: currentColor; }
+.ui-button--secondary:hover:enabled { background: var(--button-secondary-hover); }
+.ui-button--secondary:active:enabled { background: var(--button-secondary-active); }
+.ui-button.ui-button--tertiary {
+  background: transparent;
+  border-color: var(--button-tertiary-border);
+  color: var(--muted);
+}
+.ui-button--tertiary:hover:enabled {
+  background: var(--hover);
+  border-color: var(--control-border);
+  color: var(--text);
+}
+.ui-button--tertiary:active:enabled { background: var(--button-secondary-bg); }
+.ui-button.ui-button--danger { color: var(--danger); background: var(--danger-soft); border-color: currentColor; }
+.ui-button--danger:hover:enabled { background: var(--danger); color: var(--surface); }
+.ui-button--danger:active:enabled { background: var(--danger-soft); color: var(--danger); }
+.ui-button:disabled {
+  background: transparent;
+  border-color: var(--control-border);
+  color: var(--muted);
+  opacity: .55;
+  cursor: not-allowed;
+}
 .ui-button--large { min-height: 3rem; font-size: var(--font-md); }
 @media (pointer: coarse) {
   .ui-button, .menu-button, .close-menu, .theme-control select { min-height: var(--control-touch); }
