@@ -10,14 +10,14 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(page).toHaveTitle('Web Toolbox');
   await expect(page.locator('.home h2')).toHaveText(['ネットワーク', 'テキスト・データ', '日時', '画像']);
   await expect(page.locator('.home h2')).toHaveText(await page.locator('.sidebar-slot nav h3').allTextContents());
-  await expect(page.locator('.tool-card')).toHaveCount(10);
-  await expect(cardIcons).toHaveCount(10);
+  await expect(page.locator('.tool-card')).toHaveCount(11);
+  await expect(cardIcons).toHaveCount(11);
   await expect(home.locator('svg')).toBeVisible();
   await expect(home).toHaveAttribute('aria-current', 'page');
   const initialHistory = await page.evaluate(() => history.length);
   await home.click();
   expect(await page.evaluate(() => history.length)).toBe(initialHistory);
-  for (const name of ['IPアドレス確認', 'IP登録情報検索', '全角・半角変換', 'Markdown表変換', '正規表現ビジュアライザー', 'JWTデバッガー', 'パスワード生成', '画像変換', 'Mermaid → 画像', '日時・UTC変換']) {
+  for (const name of ['IPアドレス確認', 'IP登録情報検索', 'システム情報', '全角・半角変換', 'Markdown表変換', '正規表現ビジュアライザー', 'JWTデバッガー', 'パスワード生成', '画像変換', 'Mermaid → 画像', '日時・UTC変換']) {
     const card = page.locator('.tool-card').filter({ has: page.getByRole('heading', { name, exact: true }) });
     await card.focus();
     await page.keyboard.press('Enter');
@@ -34,7 +34,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
     await expect(heading).toBeFocused();
     await expect(page).toHaveURL(/\/web-toolbox\/\?keep=yes$/);
     await expect(home).toHaveAttribute('aria-current', 'page');
-    await expect(cardIcons).toHaveCount(10);
+    await expect(cardIcons).toHaveCount(11);
     await expect(page.getByRole('navigation').locator('[aria-current="page"]')).toHaveCount(1);
   }
   await page.goBack();
@@ -45,7 +45,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(heading).toHaveText('ツールを選ぶ');
   await page.reload();
   await expect(heading).toHaveText('ツールを選ぶ');
-  await expect(cardIcons).toHaveCount(10);
+  await expect(cardIcons).toHaveCount(11);
   await page.goBack();
   await expect(heading).toHaveText('日時・UTC変換');
   await expect(copyIcon).toBeVisible();
@@ -53,7 +53,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(heading).toHaveText('ツールを選ぶ');
 });
 
-for (const id of ['ip-address', 'rdap-lookup', 'width-converter', 'markdown-table', 'regex-visualizer', 'datetime']) {
+for (const id of ['ip-address', 'rdap-lookup', 'system-info', 'width-converter', 'markdown-table', 'regex-visualizer', 'datetime']) {
   test(`直接URLと再読み込み: ${id}`, async ({ page }) => {
     await page.goto(`./?tool=${id}`);
     const link = page.getByRole('navigation').locator(`[data-tool-id="${id}"]`);
@@ -118,7 +118,7 @@ test('モバイルメニューの開閉・フォーカス・選択・デスク�
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'ホーム', exact: true })).toBeFocused();
-  await expect(dialog.locator('nav a > svg')).toHaveCount(11);
+  await expect(dialog.locator('nav a > svg')).toHaveCount(12);
   const regexLink = dialog.getByRole('link', { name: '正規表現ビジュアライザー', exact: true });
   await expect(regexLink.locator('.sidebar-label')).toHaveText('正規表現ビジュアライザー');
   await expect(regexLink).not.toHaveAttribute('aria-label');
@@ -220,7 +220,7 @@ test('ホームはアプリと共通の起動コードだけを読み込み、�
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
   await page.goto('./');
-  await expect(page.locator('.tool-card')).toHaveCount(10);
+  await expect(page.locator('.tool-card')).toHaveCount(11);
   // load完了までの全通信を確認し、動的チャンクや外部リクエストがないことを検証する。
   await page.waitForLoadState('networkidle');
   expect(requests.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
@@ -234,7 +234,7 @@ test('ホームはアプリと共通の起動コードだけを読み込み、�
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('全角・半角変換');
   // 共通アイコンのチャンクはツールとともに読み込まれ、別ツールのチャンクは読み込まれない。
   const toolScripts = requests.map(url => new URL(url).pathname).filter(path =>
-    /\/(ip-address|rdap-lookup|width-converter|markdown-table|regex-visualizer|jwt-debugger|password-generator|datetime|image-converter|mermaid-image)-[\w-]+\.js$/.test(path),
+    /\/(ip-address|rdap-lookup|system-info|width-converter|markdown-table|regex-visualizer|jwt-debugger|password-generator|datetime|image-converter|mermaid-image)-[\w-]+\.js$/.test(path),
   );
   expect(toolScripts).toEqual([expect.stringMatching(/\/width-converter-/)]);
 });

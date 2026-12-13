@@ -2,7 +2,7 @@
 
 ## 概要・設計方針
 
-Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・全角／半角変換・Markdown表変換・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・パスワード生成・画像変換・Mermaid → 画像の10ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
+Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・システム情報・全角／半角変換・Markdown表変換・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・パスワード生成・画像変換・Mermaid → 画像の11ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
 
 Vanilla TypeScript（strict）、ES Modules、Vite、HTML/CSS、ブラウザ標準APIを使用します。UIフレームワークや状態管理ライブラリは使用せず、各ツールのDOM操作と通信・変換処理を分離しています。共通UIはRegistryのメタデータから生成し、ツール本体は必要時に読み込みます。
 
@@ -37,6 +37,8 @@ web-toolbox/
         index.ts / api.ts / style.css
       rdap-lookup/
         index.ts / api.ts / logic.ts / style.css
+      system-info/
+        index.ts / collect.ts / detect.ts / format.ts / types.ts / style.css
       width-converter/
         index.ts / logic.ts / style.css
       markdown-table/
@@ -124,7 +126,7 @@ Escape・閉じるボタン・ダイアログ背景のクリックで閉じ、�
 | layout | 最大幅 | 対象 |
 | --- | --- | --- |
 | compact | 40rem | IPアドレス確認 |
-| standard | 48rem | IP登録情報検索、日時・UTC変換、パスワード生成 |
+| standard | 48rem | IP登録情報検索、システム情報、日時・UTC変換、パスワード生成 |
 | wide | 67.5rem | ホーム、全角・半角変換、Markdown表変換、JWTデバッガー |
 | workspace | メイン領域いっぱい | 正規表現、画像変換、Mermaid |
 
@@ -214,6 +216,12 @@ entityを反復処理でネスト内まで走査し、roles・jCardのfn／org�
 `logic.test.ts`はネットワーク・CIDR・roles・jCard・深いentity・欠損・未知拡張・安全なURL・共有表示データと結果テキストを、`api.test.ts`はIPv4／IPv6・fetch設定・HTTP・JSON・通信・本文読み込み中を含むtimeout・Abort・タイマー解放を検証します。`index.test.ts`は明示検索・各エラーと確認リンク・再検索からの回復・競合・IP確認の競合／失敗／破棄・コピー・JSON保存内容／ファイル名／Object URL解放を確認します。router／hostも一時入力の受け渡しを検証します。`tests/rdap-lookup.spec.ts`はHTTP 404とネットワーク失敗からの回復、検索・コピー・実ダウンロード・非保存・明示的なIP確認・IP確認からの遷移・履歴・320px両テーマ・キーボード操作をモックAPIで検証します。実レイアウトの画面幅検証は`tests/rdap-lookup-layout.spec.ts`にあります。
 
 実サービスへのブラウザ接続・CORSはモックテストでは保証しません。RIRごとの接続確認は自動テストと分けて実施し、確認したOrigin・ブラウザと未確認事項を報告します。
+
+### システム情報 — `system-info`／ネットワーク
+
+`types.ts` の定義順で7区分42項目を描画します。`detect.ts` はClient HintsとUAを照合し、Windows NT 10.0だけでは10と11を区別しません。`collect.ts` は追加ヒント、StorageManagerのestimateとpersistedを独立に3秒で打ち切ります。再取得時は前回のAbortSignalを無効化し、離脱時は購読・描画予約・通知も解除します。IP確認は明示的なリンク移動のみです。
+
+`format.ts` で概要の9行を限定し、全情報のJSON（schemaVersion 1）は取得開始日時collectedAt、7区分、fieldStatesを持ちます。幅と高さは別キーに展開し、欠損値はnull、状態は区分名とキーをドットで結んで記録します。コピー失敗時はクリック時点の対象テキストを読み取り専用欄に残します。
 
 ### 全角・半角変換 — `width-converter`／テキスト・データ
 

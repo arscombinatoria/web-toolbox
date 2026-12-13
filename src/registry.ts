@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Clock, Globe, Image, ImageDown, KeyRound, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
+import { ArrowLeftRight, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
 
 export interface ToolModule {
   mount(container: HTMLElement, input?: string): () => void;
@@ -36,6 +36,12 @@ export const tools: readonly ToolDefinition[] = [
     description: 'IPアドレスの管理組織・ネットワーク情報を検索',
     icon: Search,
     load: () => import('./tools/rdap-lookup/index'),
+  },
+  {
+    id: 'system-info', layout: 'standard', name: 'システム情報', category: 'network',
+    description: 'OS・ブラウザ・ディスプレイなどの利用環境を確認',
+    icon: Monitor,
+    load: () => import('./tools/system-info/index'),
   },
   {
     id: 'width-converter', layout: 'wide', name: '全角・半角変換', category: 'text-data',
