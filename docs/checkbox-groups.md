@@ -65,7 +65,7 @@
 | fieldset | 現行の枠なし、内余白 0、min-width 0 を維持。外側の縦余白は既存の親の gap と重複させず、パスワード生成は従来の上余白のみを維持する。 |
 | legend | padding 0、太さ 600、--font-sm、折り返し可。リストとの間隔は --space-xs（4px）。 |
 | リスト | display flex、flex-wrap wrap、justify-content flex-start、gap --space-sm（縦横 8px）、padding --space-sm、背景 --surface-subtle、角丸 --radius-md。 |
-| 直下の label | inline-flex、中央揃え、flex 0 0 auto、最大幅 100%、最小幅・最小高さ --control-touch（44px）、内余白 0、チェックと文字の間は --space-sm。長い文字列は overflow-wrap anywhere で折り返す。 |
+| 直下の label | inline-flex、中央揃え、flex 0 0 auto、最大幅 100%、最小幅・最小高さ --control-touch（44px）、選択状態にかかわらず左右の内余白は --space-sm（各8px）、チェックと文字の間は --space-sm。長い文字列は overflow-wrap anywhere で折り返す。 |
 | checkbox | margin 0、縦横 1.125rem、縮小なし、accent-color は --accent。標準のチェック表示とフォーカスを保持する。 |
 | 選択時 | 3組とも label:has(:checked) に --accent-soft の背景と --radius-md の角丸を適用する。選択前後で寸法を変えない。 |
 

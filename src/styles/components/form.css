@@ -31,6 +31,7 @@
   min-width: var(--control-touch);
   min-height: var(--control-touch);
   max-width: 100%;
+  padding-inline: var(--space-sm);
   overflow-wrap: anywhere;
   border-radius: var(--radius-md);
   cursor: pointer;
