@@ -4,7 +4,7 @@
 
 ![Coverage](https://arscombinatoria.github.io/web-toolbox/coverage.svg)
 
-ブラウザで使える小さな便利ツール集です。IPアドレス確認、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
+ブラウザで使える小さな便利ツール集です。IPアドレス確認、IP登録情報検索、システム情報、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
 
 トップページのカードやサイドバーからツールを選べます。ヘッダーの「Web Toolbox」またはメニューの「ホーム」からトップページに戻れます。個別URLへの直接アクセス、再読み込み、ブラウザの戻る・進むに対応しています。モバイルではヘッダーからメニューを開けます。
 
@@ -20,6 +20,7 @@
 | --- | --- |
 | [IPアドレス確認](https://arscombinatoria.github.io/web-toolbox/?tool=ip-address) | グローバルIPv4・IPv6アドレスの取得・コピー |
 | [IP登録情報検索](https://arscombinatoria.github.io/web-toolbox/?tool=rdap-lookup) | IPv4・IPv6のネットワーク・管理組織・公開連絡先検索、RDAP JSON表示・コピー |
+| [システム情報](https://arscombinatoria.github.io/web-toolbox/?tool=system-info) | OS、ブラウザ、画面などの確認と不具合報告用のコピー、全情報のJSON出力 |
 | [全角・半角変換](https://arscombinatoria.github.io/web-toolbox/?tool=width-converter) | 英数字・記号・カタカナ・スペースの双方向変換 |
 | [Markdown表変換](https://arscombinatoria.github.io/web-toolbox/?tool=markdown-table) | Markdown表とExcel貼り付け用TSVの相互変換、XLSX出力（XLSX読み込みは非対応） |
 | [正規表現ビジュアライザー](https://arscombinatoria.github.io/web-toolbox/?tool=regex-visualizer) | JavaScript正規表現の構造図・SVG出力、テキストへのマッチ確認 |
@@ -44,6 +45,12 @@ IPv4・IPv6を入力し「検索」またはEnterでRDAP登録情報を取得し
 RDAP.org（`https://rdap.org/ip/{IP}`）へブラウザから直接問い合わせ、標準リダイレクト先のネットワーク名・IP範囲・CIDR（応答にある場合）・国コード・種別・ステータス、管理組織・Abuseメール・公開連絡先、登録・更新日時を表示します。欠損項目は省略または「情報なし」とし、登録国は実際の所在地とは限りません。成功時は読みやすい結果をコピーし、元のJSONをコピーまたはUTF-8 JSONファイルで保存できます。元のJSONは折りたたみ表示でも確認できます。
 
 **検索対象IPと接続元IPがRDAP.orgおよび転送先のRDAPサービスへ伝わります。自分のIP確認では選択したipifyサービスへ接続元IPが伝わります。** IP確認の結果・検索結果・連絡先情報は保存しません。RDAPは10秒でタイムアウトし、自動リトライは行いません。新しい検索・入力変更・画面切り替えで古い通信を中止します。接続・サービス・CORS設定などで取得できない場合は、検証済みIPのRDAP.org外部確認リンクを表示します。RIR別判定・Bootstrap・CORS回避プロキシは使用しません。
+
+## システム情報
+
+開くとブラウザが公開する環境情報を7カテゴリ・42項目に分けて表示します。「再取得」で全項目を更新できます。ビューポートや接続状態などは変化に応じて更新します。OSやブラウザの版、メモリ、回線品質は推定を含みます。非対応・制限時は項目ごとに状態を表示します。
+
+不具合報告には「コピー内容を確認」で9行の概要を確認し、「環境情報をコピー」を使えます。個別、カテゴリ別、全テキスト、JSONのコピーにも対応します。全情報はUser Agentなどを含むため、共有前に内容をご確認ください。情報取得のための外部通信や保存はありません。IPアドレス確認に移動するとipifyに接続します。
 
 ## 全角・半角変換
 

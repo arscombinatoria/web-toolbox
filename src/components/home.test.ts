@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ArrowLeftRight, Clock, createElement, Globe, Image, ImageDown, KeyRound, Search, ShieldCheck, Table, Workflow } from 'lucide';
+import { ArrowLeftRight, Clock, createElement, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow } from 'lucide';
 import { expect, it, vi } from 'vitest';
 import { categories, tools } from '../registry';
 import { mountHome } from './home';
@@ -8,6 +8,7 @@ it('Registry順の名前・説明・URLと装飾アイコンでカードを生�
   const icons = new Map([
     ['ip-address', Globe],
     ['rdap-lookup', Search],
+    ['system-info', Monitor],
     ['width-converter', ArrowLeftRight],
     ['markdown-table', Table],
     ['regex-visualizer', Workflow],
