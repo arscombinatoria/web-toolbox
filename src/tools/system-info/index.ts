@@ -125,7 +125,7 @@ export function mount(container: HTMLElement) {
     copy(heading, 'カテゴリをコピー', () =>
       group.rows.some(([key]) => data[key].state === 'pending') ? '' : category(data, group),
     );
-    heading.querySelector('button')!.setAttribute('aria-label', group.title + 'をコピー');
+    heading.querySelector('button')!.setAttribute('aria-label', 'カテゴリをコピー（' + group.title + '）');
     if (notes[group.id]) add(section, 'p', notes[group.id]);
     const list = add(section, 'dl');
     for (const [key, label] of group.rows) {

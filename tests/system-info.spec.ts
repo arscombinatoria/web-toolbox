@@ -27,7 +27,7 @@ test('環境情報を外部通信なしで取得し、5種類のコピーと再�
   }
   expect(await copy('環境情報をコピー')).not.toContain('<img');
   expect(await copy('User Agentをコピー')).toContain('<img');
-  expect(await copy('ディスプレイをコピー')).toContain('ビューポート');
+  expect(await copy('カテゴリをコピー（ディスプレイ）')).toContain('ビューポート');
   expect(await copy('テキストをコピー')).toContain('【ストレージ】');
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(root.getByText('320 × 720 CSS px', { exact: true }).first()).toBeVisible();
