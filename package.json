@@ -35,7 +35,7 @@
     "exceljs-community": "5.3.0",
     "jose": "^6.3.1",
     "lucide": "^1.91.0",
-    "markdown-it": "15.0.3",
+    "markdown-it": "15.1.0",
     "mermaid": "12.4.1",
     "string-width": "9.0.0"
   }
