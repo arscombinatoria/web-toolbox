@@ -2,7 +2,8 @@ import { Copy, Trash2 } from 'lucide';
 import { bindCopyButtons } from '../../components/copy-button';
 import { createIcon } from '../../components/icon';
 import { findTool } from '../../registry';
-import { defaults, dialects, type FormatSettings, type FormatRequest, type FormatResponse } from './types';
+import { displaySql } from './highlight';
+import { defaults, dialects, type FormatSettings, type FormatRequest, type WorkerResponse } from './types';
 import './style.css';
 
 const sample = 'select u.id, u.name, o.total from users u left join orders o on u.id = o.user_id where u.active = 1 order by u.id;';
@@ -52,11 +53,11 @@ export function mount(container: HTMLElement, initial = ''): () => void {
       </div>
       <div>
         <div class="ui-editor__header">
-          <label for="sql-output">整形結果</label>
+          <strong id="sql-output-label">整形結果</strong>
           <button data-copy class="ui-button ui-button--secondary">コピー</button>
         </div>
-        <textarea class="ui-textarea" id="sql-output" rows="12" readonly spellcheck="false" wrap="off"
-          aria-describedby="sql-out-count"></textarea>
+        <pre class="ui-textarea" id="sql-output" tabindex="0" role="region"
+          aria-labelledby="sql-output-label" aria-describedby="sql-out-count"><code translate="no"></code></pre>
         <small id="sql-out-count"></small>
       </div>
     </div>
@@ -69,7 +70,8 @@ export function mount(container: HTMLElement, initial = ''): () => void {
   const form = get<HTMLFormElement>('form');
   const auto = get<HTMLInputElement>('input');
   const input = get<HTMLTextAreaElement>('#sql-input');
-  const output = get<HTMLTextAreaElement>('#sql-output');
+  const output = get('#sql-output');
+  const code = get('#sql-output code');
   const run = get<HTMLButtonElement>('[data-run]');
   const copy = get<HTMLButtonElement>('[data-copy]');
   const clear = get<HTMLButtonElement>('[data-clear]');
@@ -77,7 +79,8 @@ export function mount(container: HTMLElement, initial = ''): () => void {
   const error = get('#sql-error');
   clear.prepend(createIcon(Trash2));
   copy.prepend(createIcon(Copy));
-  const clipboard = bindCopyButtons(status, [{ button: copy, getText: () => output.value }],
+  let formattedSql = '';
+  const clipboard = bindCopyButtons(status, [{ button: copy, getText: () => formattedSql }],
     'コピーできませんでした。整形結果を選択して手動でコピーしてください。');
   const listeners = new AbortController();
   const options = { signal: listeners.signal };
@@ -85,7 +88,7 @@ export function mount(container: HTMLElement, initial = ''): () => void {
   let composing = false;
   let revision = 0;
   let worker: Worker | undefined;
-  let busy = false;
+  let phase: 'idle' | 'format' | 'highlight' = 'idle';
   let timer: number | undefined;
 
   function select<K extends keyof FormatSettings>(key: K, labels: Record<FormatSettings[K], string>) {
@@ -106,10 +109,10 @@ export function mount(container: HTMLElement, initial = ''): () => void {
   function cancel() {
     revision++;
     window.clearTimeout(timer);
-    if (busy) {
+    if (phase !== 'idle') {
       worker?.terminate();
       worker = undefined;
-      busy = false;
+      phase = 'idle';
     }
   }
 
@@ -123,27 +126,41 @@ export function mount(container: HTMLElement, initial = ''): () => void {
   function start() {
     window.clearTimeout(timer);
     const requestId = ++revision;
-    run.disabled = busy = true;
+    phase = 'format';
+    run.disabled = true;
     status.textContent = '整形中…';
     try {
       worker ??= new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-      worker.onmessage = ({ data }: MessageEvent<FormatResponse>) => {
-        if (data.requestId !== revision || !busy) return;
+      worker.onmessage = ({ data }: MessageEvent<WorkerResponse>) => {
+        if (data.requestId !== revision || data.type !== phase) return;
         window.clearTimeout(timer);
-        busy = run.disabled = false;
+        phase = 'idle';
+        if (data.type === 'highlight') {
+          // 後から色を付ける際、手動コピー中の選択範囲を壊さない。
+          const selection = window.getSelection();
+          if (selection && !selection.isCollapsed && selection.getRangeAt(0).intersectsNode(code)) return;
+          if (data.ranges) displaySql(code, formattedSql, data.ranges);
+          return;
+        }
+        run.disabled = false;
         status.textContent = '';
         if (!data.ok) {
           error.textContent = data.error === 'FORMAT_ERROR'
             ? 'SQLを整形できませんでした。SQL方言や引用符、コメントの閉じ忘れを確認してください。' : failure;
           return;
         }
-        output.value = data.output;
-        count(output.value, get('#sql-out-count'));
+        formattedSql = data.output;
+        code.textContent = formattedSql;
+        count(formattedSql, get('#sql-out-count'));
         clipboard.invalidate();
         status.textContent = '整形しました。';
+        phase = 'highlight';
+        timer = window.setTimeout(cancel, 1000);
       };
       worker.onerror = worker.onmessageerror = () => {
-        if (revision === requestId) fail(failure);
+        if (revision !== requestId) return;
+        if (phase === 'format') fail(failure);
+        else cancel();
       };
       timer = window.setTimeout(() => fail('整形に時間がかかりすぎたため処理を中止しました。SQLを分割してお試しください。'), 5000);
       worker.postMessage({ requestId, sql: input.value, settings } satisfies FormatRequest);
@@ -154,7 +171,8 @@ export function mount(container: HTMLElement, initial = ''): () => void {
 
   function update(mode: 'edit' | 'manual' | 'settings' = 'settings') {
     cancel();
-    output.value = '';
+    formattedSql = '';
+    code.replaceChildren();
     count('', get('#sql-out-count'));
     clipboard.invalidate();
     error.textContent = status.textContent = '';
@@ -170,11 +188,24 @@ export function mount(container: HTMLElement, initial = ''): () => void {
     else start();
   }
 
+  output.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      window.getSelection()?.selectAllChildren(code);
+    }
+  }, options);
+  output.addEventListener('copy', event => {
+    const selection = window.getSelection();
+    if (!event.clipboardData || !selection || selection.isCollapsed ||
+        !output.contains(selection.anchorNode) || !output.contains(selection.focusNode)) return;
+    event.clipboardData.setData('text/plain', selection.toString());
+    event.preventDefault();
+  }, options);
   input.addEventListener('compositionstart', () => { composing = true; update(); }, options);
   input.addEventListener('compositionend', () => { composing = false; update('edit'); }, options);
   input.addEventListener('input', () => update('edit'), options);
   auto.addEventListener('change', () => {
-    if (auto.checked || !output.value) update();
+    if (auto.checked || !formattedSql) update();
   }, options);
   form.querySelector('button')!.addEventListener('click', () => {
     form.reset();
