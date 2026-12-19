@@ -20,6 +20,14 @@ export interface FormatRequest {
   settings: FormatSettings;
 }
 
-export type FormatResponse =
-  | { requestId: number; ok: true; output: string }
-  | { requestId: number; ok: false; error: 'FORMAT_ERROR' | 'INTERNAL_ERROR' };
+export const MAX_HIGHLIGHTS = 5000;
+
+export type SqlTokenKind = 'keyword' | 'function' | 'string' | 'number' | 'boolean' | 'null' | 'comment';
+
+// UTF-16 offsets into the unmodified formatter output, with an exclusive end.
+export type SqlHighlightRange = readonly [start: number, end: number, kind: SqlTokenKind];
+
+export type WorkerResponse =
+  | { type: 'format'; requestId: number; ok: true; output: string }
+  | { type: 'format'; requestId: number; ok: false; error: 'FORMAT_ERROR' | 'INTERNAL_ERROR' }
+  | { type: 'highlight'; requestId: number; ranges: SqlHighlightRange[] | null };

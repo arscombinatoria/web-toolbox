@@ -23,7 +23,7 @@
 | [システム情報](https://arscombinatoria.github.io/web-toolbox/?tool=system-info) | OS、ブラウザ、画面などの確認と不具合報告用のコピー、全情報のJSON出力 |
 | [全角・半角変換](https://arscombinatoria.github.io/web-toolbox/?tool=width-converter) | 英数字・記号・カタカナ・スペースの双方向変換 |
 | [Markdown表変換](https://arscombinatoria.github.io/web-toolbox/?tool=markdown-table) | Markdown表とExcel貼り付け用TSVの相互変換、XLSX出力（XLSX読み込みは非対応） |
-| [SQL整形](https://arscombinatoria.github.io/web-toolbox/?tool=sql-formatter) | SQLの改行、字下げ、キーワードの大文字・小文字の整形とコピー |
+| [SQL整形](https://arscombinatoria.github.io/web-toolbox/?tool=sql-formatter) | SQLの改行、字下げ、キーワードの大文字・小文字の整形、結果の色分けとコピー |
 | [JSON整形](https://arscombinatoria.github.io/web-toolbox/?tool=json-formatter) | JSONの整形・圧縮・構文チェック、キーの昇順ソート |
 | [正規表現ビジュアライザー](https://arscombinatoria.github.io/web-toolbox/?tool=regex-visualizer) | JavaScript正規表現の構造図・SVG出力、テキストへのマッチ確認 |
 | [パスワード生成](https://arscombinatoria.github.io/web-toolbox/?tool=password-generator) | 文字種・除外文字を指定して最大100件生成、強度表示、個別・一括コピー |
@@ -83,6 +83,8 @@ RDAP.org（`https://rdap.org/ip/{IP}`）へブラウザから直接問い合わ�
 SQLを貼り付けると入力停止から300ms後に整形します。「サンプル」でJOINを含む例を試せます。標準SQL、MySQL、PostgreSQL、SQLite、SQL Server、Oracle、BigQuery、MariaDBから利用する方言を選び、キーワードの表記、インデント、SQL文間の空行を調整できます。初期値は標準SQL、大文字、スペース2個、空行1行です。
 
 自動整形をオフにした場合や10,000文字を超える場合は「整形する」を押してください。上限は100,000文字です。5秒以内に完了しない場合はSQLを分割してください。「クリア」は入力がある場合に確認を表示し、承認すると設定を残して入力と結果を消去します。「設定をリセット」は入力を残します。ツールを離れるとどちらも破棄されます。
+
+整形結果ではキーワード、関数、文字列、数値、コメントなどを色分けします。結果が100 KiBを超える場合や着色箇所が5,000件を超える場合、色分けに失敗した場合は単色で表示します。「コピー」で改行やインデントを保ったSQLをプレーンテキストとしてコピーできます。
 
 SQLの外部送信、保存、実行、構文検証は行いません。方言固有の構文やストアドプロシージャ、テンプレートには対応できない場合があります。結果は使用前に確認してください。
 

@@ -16,7 +16,7 @@ for (const [width, colorScheme] of [[1360, 'light'], [320, 'dark']] as const) {
         await expect(content).toBeVisible();
         if (id === 'sql-formatter') {
           await page.getByRole('button', { name: 'サンプル' }).click();
-          await expect(page.locator('#sql-output')).toHaveValue(/SELECT/);
+          await expect(page.locator('#sql-output [data-token=keyword]').first()).toHaveText('SELECT');
         }
         if (id === 'json-formatter') {
           await page.getByRole('button', { name: 'サンプル' }).click();
