@@ -4,7 +4,7 @@
 
 ![Coverage](https://arscombinatoria.github.io/web-toolbox/coverage.svg)
 
-ブラウザで使える小さな便利ツール集です。IPアドレス確認、IP登録情報検索、システム情報、全角・半角変換、Markdown表変換、SQL整形、JSON整形、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
+ブラウザで使える小さな便利ツール集です。IPアドレス確認、IP登録情報検索、システム情報、全角・半角変換、Markdown表変換、SQL整形、JSON整形、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、西暦・和暦早見表、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
 
 トップページのカードやサイドバーからツールを選べます。ヘッダーの「Web Toolbox」またはメニューの「ホーム」からトップページに戻れます。個別URLへの直接アクセス、再読み込み、ブラウザの戻る・進むに対応しています。モバイルではヘッダーからメニューを開けます。
 
@@ -29,6 +29,7 @@
 | [パスワード生成](https://arscombinatoria.github.io/web-toolbox/?tool=password-generator) | 文字種・除外文字を指定して最大100件生成、強度表示、個別・一括コピー |
 | [JWTデバッガー](https://arscombinatoria.github.io/web-toolbox/?tool=jwt-debugger) | JWTのデコード、Claims・UTC/JST日時評価、HS256・RS256・ES256署名検証 |
 | [JST・UTC日時変換](https://arscombinatoria.github.io/web-toolbox/?tool=datetime) | JST・UTCの24時間対応表と日時変換 |
+| [西暦・和暦早見表](https://arscombinatoria.github.io/web-toolbox/?tool=japanese-calendar) | 1900年から今年までの西暦・和暦・年齢の検索と元号による絞り込み |
 | [画像変換](https://arscombinatoria.github.io/web-toolbox/?tool=image-converter) | 元画像・JPEG・PNG・AVIF・WebP・JPEG XLを比較し、出力サイズと非可逆出力の参考画質スコアを確認 |
 | [Mermaid → 画像](https://arscombinatoria.github.io/web-toolbox/?tool=mermaid-image) | Mermaidのフローチャート・シーケンス図をSVG・PNGで保存 |
 
@@ -116,6 +117,12 @@ JSONを貼り付けると自動で構文を確認します。「整形」では�
 選択した各文字種を必ず1文字以上含めます。記号は空白を除く半角ASCII記号から指定できます。「紛らわしい文字を除外する」で `0 O o 1 I l` を除外できます。「詳細設定」では追加の除外文字と件数（1〜100）を指定できます。複数件は重複する場合があります。「すべてコピー」は1件ずつ改行で区切ります。
 
 強度は有効な組み合わせ数に基づく目安です。結果を送信・保存しませんが、コピーした内容は端末の履歴に残る場合があります。安全な乱数を取得できない場合は生成を停止します。
+
+## 西暦・和暦早見表
+
+1900年から日本時間の今年までを新しい順に表示します。年齢は今年の誕生日に迎える満年齢です。改元年は新旧両方の元号で検索できます。
+
+西暦は前方一致（例 `199`）、和暦は元号のみ、または年数まで指定（例 `平成2年`、`H2`、`令和元年`）で検索します。全角・半角と英字の大小を区別せず、M・T・S・H・Rにも対応します。検索欄のクリア後も元号の選択は残ります。
 
 ## JST・UTC日時変換
 
