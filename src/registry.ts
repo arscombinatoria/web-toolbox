@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Database, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
+import { ArrowLeftRight, Braces, Database, CalendarDays, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
 
 export interface ToolModule {
   mount(container: HTMLElement, input?: string): () => void;
@@ -90,6 +90,12 @@ export const tools: readonly ToolDefinition[] = [
     description: 'JST・UTCの24時間対応表と日時変換',
     icon: Clock,
     load: () => import('./tools/datetime/index'),
+  },
+  {
+    id: 'japanese-calendar', layout: 'standard', name: '西暦・和暦早見表', category: 'date-time',
+    description: '1900年から今年までの西暦・和暦・年齢を一覧で確認',
+    icon: CalendarDays,
+    load: () => import('./tools/japanese-calendar/index'),
   },
   {
     id: 'image-converter', layout: 'workspace', name: '画像変換', category: 'image',

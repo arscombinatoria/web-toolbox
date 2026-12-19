@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ArrowLeftRight, Braces, Database, Clock, createElement, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow } from 'lucide';
+import { ArrowLeftRight, Braces, Database, CalendarDays, Clock, createElement, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow } from 'lucide';
 import { expect, it, vi } from 'vitest';
 import { categories, tools } from '../registry';
 import { mountHome } from './home';
@@ -17,6 +17,7 @@ it('Registry順の名前・説明・URLと装飾アイコンでカードを生�
     ['jwt-debugger', ShieldCheck],
     ['password-generator', KeyRound],
     ['datetime', Clock],
+    ['japanese-calendar', CalendarDays],
     ['image-converter', Image],
     ['mermaid-image', ImageDown],
   ]);

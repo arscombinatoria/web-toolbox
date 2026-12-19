@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Globe } from 'lucide';
 import { describe, expect, it, vi } from 'vitest';
-import type { ToolDefinition, ToolModule } from './registry';
+import { tools, type ToolDefinition, type ToolModule } from './registry';
 import { createToolHost } from './tool-host';
 
 function deferred() {
@@ -112,7 +112,7 @@ it.each(['resolve', 'reject'] as const)('ホーム遷移後の旧importの%sを�
   expect(await navigation).toBe(false);
   expect(mount).not.toHaveBeenCalled();
   expect(container.querySelector('h1')?.textContent).toBe('ツールを選ぶ');
-  expect(container.querySelectorAll('.tool-card')).toHaveLength(13);
+  expect(container.querySelectorAll('.tool-card')).toHaveLength(tools.length);
   expect(container.hasAttribute('aria-busy')).toBe(false);
   host.destroy();
 });
