@@ -77,6 +77,7 @@ type Dialect = FormatSettings['dialect'];
 const tokenizers: Partial<Record<Dialect, ReturnType<typeof createTokenizer>>> = {};
 
 export function tokenizeSql(text: string, dialect: Dialect): SqlHighlightRange[] | null {
+  if (typeof dialect !== 'string' || !Object.hasOwn(dialects, dialect)) return null;
   const tokenize = tokenizers[dialect] ??= createTokenizer(dialects[dialect]);
   return tokenize(text);
 }

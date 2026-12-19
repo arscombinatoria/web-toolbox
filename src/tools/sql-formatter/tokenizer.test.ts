@@ -61,3 +61,10 @@ it('スキーマ修飾された関数と同名の列を区別する', () => {
     ['SELECT', 'keyword'], ['count', 'function'], ['FROM', 'keyword'],
   ]);
 });
+
+it.each(['constructor', 'toString', '__proto__', 'unknown', ['sql']].map(value => ({ value })))(
+  '未登録の方言や文字列以外の値は着色しない ($value)',
+  ({ value }) => {
+    expect(tokenizeSql('SELECT 1', value as FormatSettings['dialect'])).toBeNull();
+  },
+);
