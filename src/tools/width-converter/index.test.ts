@@ -114,13 +114,21 @@ it('カウンター、IME抑止、保留中コピー通知を同期する', asyn
   expect(input.value).toBe('ＡＢ😀\n');
   expect(output.value).toBe('ｶﾞ😀\n');
   expect(inputCount.textContent).toBe('4文字 / 2行');
+  katakana.click();
+  expect(output.value).toBe('ｶﾞ😀\n');
+  input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: false }));
+  expect(output.value).toBe('ｶﾞ😀\n');
   input.dispatchEvent(new Event('compositionend', { bubbles: true }));
   expect(input.value).toBe('ＡＢ😀\n');
   expect(toHalf.checked).toBe(true);
-  expect(katakana.checked).toBe(true);
+  expect(katakana.checked).toBe(false);
   expect(output.value).toBe('AB😀\n');
   expect(inputCount.textContent).toBe('4文字 / 2行');
   expect(outputCount.textContent).toBe('4文字 / 2行');
+  input.value = 'Ｃ';
+  input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+  expect(output.value).toBe('C');
+  expect(input.value).toBe('Ｃ');
   finishCopy();
   await Promise.resolve();
   expect(status.textContent).toBe('');
@@ -129,4 +137,52 @@ it('カウンター、IME抑止、保留中コピー通知を同期する', asyn
   expect(inputCount.textContent).toBe('0文字 / 0行');
   expect(outputCount.textContent).toBe('0文字 / 0行');
   expect(document.activeElement).toBe(input);
+});
+
+it('文字種を個別に切り替え、全解除すると入力をそのまま返す', () => {
+  dispose = mount(document.body);
+  const input = document.querySelector<HTMLTextAreaElement>('#width-input')!;
+  const output = document.querySelector<HTMLTextAreaElement>('#width-output')!;
+  const toggle = (name: string) => document.querySelector<HTMLInputElement>(`[name="${name}"]`)!.click();
+  input.value = 'ＡＢＣ１２３！＠＃　ガギグ';
+  input.dispatchEvent(new InputEvent('input'));
+  expect(document.querySelector('#width-input-count')!.textContent).toBe('13文字 / 1行');
+  expect(document.querySelector('#width-output-count')!.textContent).toBe('13文字 / 1行');
+  toggle('symbols');
+  expect(output.value).toBe('ABC123!@# ガギグ');
+  toggle('katakana');
+  expect(output.value).toBe('ABC123!@# ｶﾞｷﾞｸﾞ');
+
+  input.value = 'ABC123! ｶﾞ①Ⅳ\n';
+  input.dispatchEvent(new InputEvent('input'));
+  document.querySelector<HTMLInputElement>('[value="to-full"]')!.click();
+  expect(input.value).toBe('ABC123! ｶﾞ①Ⅳ\n');
+  expect(output.value).toBe('ＡＢＣ１２３！　ガ①Ⅳ\n');
+  toggle('symbols');
+  expect(output.value).toBe('ＡＢＣ１２３!　ガ①Ⅳ\n');
+  expect(document.querySelector('#width-output-count')!.textContent).toBe('12文字 / 2行');
+  for (const name of ['alphanumeric', 'katakana', 'spaces']) toggle(name);
+  expect(output.value).toBe(input.value);
+});
+
+it('コピー中に入力を変更すると完了通知を出さず再コピーできる', async () => {
+  let finishCopy!: () => void;
+  const pending = new Promise<void>(resolve => { finishCopy = resolve; });
+  const writeText = vi.fn().mockReturnValueOnce(pending).mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  dispose = mount(document.body);
+  const input = document.querySelector<HTMLTextAreaElement>('#width-input')!;
+  const copy = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  input.value = 'Ａ';
+  input.dispatchEvent(new InputEvent('input'));
+  copy.click();
+  expect(writeText).toHaveBeenCalledWith('A');
+  input.value = 'Ｂ';
+  input.dispatchEvent(new InputEvent('input'));
+  finishCopy();
+  await pending;
+  expect(document.querySelector('[role="status"]')!.textContent).toBe('');
+  expect(copy.disabled).toBe(false);
+  copy.click();
+  expect(writeText).toHaveBeenLastCalledWith('B');
 });

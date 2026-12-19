@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs-community';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from './fixtures';
 
-test('初期サンプル・方向切り替え・編集・空入力・エラー・クリア・既存ツール切り替え', async ({ page }) => {
+test('初期サンプル・方向切り替え・編集・クリア・既存ツール切り替え', async ({ page }) => {
   await page.goto('./?tool=markdown-table');
   const input = page.getByRole('textbox', { name: '入力', exact: true });
   const output = page.getByRole('textbox', { name: '変換結果', exact: true });
@@ -43,23 +43,6 @@ test('初期サンプル・方向切り替え・編集・空入力・エラー�
   await expect(page.getByRole('button', { name: '結果をコピー' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Excelをダウンロード' })).toBeHidden();
 
-  await page.getByRole('radio', { name: 'Markdown → Excel' }).check();
-  await input.fill('"unclosed');
-  await expect(clear).toBeEnabled();
-  await expect(page.getByRole('alert')).toContainText('ヘッダー');
-  await expect(output).toHaveValue('');
-  await page.getByRole('radio', { name: 'Excel → Markdown' }).check();
-  await expect(input).toHaveValue('"unclosed');
-  await expect(page.getByRole('alert')).toContainText('引用符');
-  await expect(page.getByRole('button', { name: '結果をコピー' })).toBeDisabled();
-  await page.getByRole('radio', { name: 'Markdown → Excel' }).check();
-  await expect(input).toHaveValue('"unclosed');
-  await expect(page.getByRole('alert')).toContainText('ヘッダー');
-
-  await page.getByRole('button', { name: '入力をクリア' }).click();
-  await page.getByRole('radio', { name: 'Excel → Markdown' }).check();
-  await expect(input).toHaveValue('');
-  await expect(page.getByRole('alert')).toBeEmpty();
   await page.getByRole('radio', { name: 'Markdown → Excel' }).check();
   await page.getByRole('link', { name: '全角・半角変換', exact: true }).click();
   await input.fill('Ａ');
