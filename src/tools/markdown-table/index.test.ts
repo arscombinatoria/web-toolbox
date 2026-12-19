@@ -47,16 +47,25 @@ it('方向切り替えは変換結果を渡し、空・エラー時は入力を�
   expect(output.value).toBe('');
   expect(document.querySelector<HTMLButtonElement>('[data-copy]')!.disabled).toBe(true);
 
-  input.value = '"unclosed'; input.dispatchEvent(new Event('input'));
+  const alert = document.querySelector('[role="alert"]')!;
+  const clear = document.querySelector<HTMLButtonElement>('[data-clear]')!;
   direction('excel');
-  expect(input.value).toBe('"unclosed');
-  expect(document.querySelector('[role="alert"]')!.textContent).toContain('ヘッダー');
-  expect(document.querySelector<HTMLButtonElement>('[data-copy]')!.disabled).toBe(true);
+  input.value = '"unclosed';
+  input.dispatchEvent(new Event('input'));
+  expect(clear.disabled).toBe(false);
+  expect(alert.textContent).toContain('ヘッダー');
+  for (const [target, message] of [['markdown', '引用符'], ['excel', 'ヘッダー']] as const) {
+    direction(target);
+    expect(input.value).toBe('"unclosed');
+    expect(output.value).toBe('');
+    expect(alert.textContent).toContain(message);
+    expect(document.querySelector<HTMLButtonElement>('[data-copy]')!.disabled).toBe(true);
+  }
 
-  document.querySelector<HTMLButtonElement>('[data-clear]')!.click();
+  clear.click();
   direction('markdown');
   expect(input.value).toBe('');
-  expect(document.querySelector('[role="alert"]')!.textContent).toBe('');
+  expect(alert.textContent).toBe('');
   dispose();
 });
 
