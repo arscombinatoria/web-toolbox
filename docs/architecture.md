@@ -2,7 +2,7 @@
 
 ## 概要・設計方針
 
-Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・システム情報・全角／半角変換・Markdown表変換・JSON整形・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・パスワード生成・画像変換・Mermaid → 画像の12ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
+Web Toolboxは、GitHub Pagesで配信するバックエンドのない静的SPAです。ホーム画面と、IPアドレス確認・IP登録情報検索・システム情報・全角／半角変換・Markdown表変換・SQL整形・JSON整形・正規表現ビジュアライザー・JST／UTC日時変換・JWTデバッガー・パスワード生成・画像変換・Mermaid → 画像の13ツールで構成します。本書は現行実装の内部設計、変換規則、制約、設計判断と検証範囲を記載します。利用方法と開発手順は[README](../README.md)、エージェント向けの実装規約は[AGENTS.md](../AGENTS.md)を参照してください。
 
 Vanilla TypeScript（strict）、ES Modules、Vite、HTML/CSS、ブラウザ標準APIを使用します。UIフレームワークや状態管理ライブラリは使用せず、各ツールのDOM操作と通信・変換処理を分離しています。共通UIはRegistryのメタデータから生成し、ツール本体は必要時に読み込みます。
 
@@ -73,7 +73,7 @@ web-toolbox/
 
 [src/registry.ts](../src/registry.ts)の`ToolDefinition`は`id`、`name`、`description`、`category`、`icon`、`load`を持ちます。`load`は固定パスを指定した動的importです。URLの文字列をimportパスに直接使用しません。共通の`ToolModule`型もRegistryで定義します。
 
-ホームとサイドバーはRegistryの`toolGroups`を共有します。`categories`の配列順でカテゴリを並べ、各カテゴリ内では`tools`の配列順で表示します。ツールが未登録のカテゴリは表示しません。現在のツール順はIP確認、IP登録情報検索、システム情報、全角・半角、Markdown表、JSON整形、正規表現、JWT、パスワード生成、日時、画像変換、Mermaid → 画像です。ホームはツール登録に含めず、`components/home.ts`で表示します。
+ホームとサイドバーはRegistryの`toolGroups`を共有します。`categories`の配列順でカテゴリを並べ、各カテゴリ内では`tools`の配列順で表示します。ツールが未登録のカテゴリは表示しません。現在のツール順はIP確認、IP登録情報検索、システム情報、全角・半角、Markdown表、SQL整形、JSON整形、正規表現、JWT、パスワード生成、日時、画像変換、Mermaid → 画像です。ホームはツール登録に含めず、`components/home.ts`で表示します。
 
 ホームのカードはRegistryのID・名前・説明・アイコンから生成し、サイドバーも同じツールアイコンを使います。アイコンは`lucide`の名前付きimportを使い、[components/icon.ts](../src/components/icon.ts)で文字色を継承する装飾SVGにします。ホーム表示時にはツールの`load`を呼ばず、ツール本体・正規表現Worker・regexpp・ExcelJS・joseを読み込まず、ipify・RDAPにも通信しません。ExcelJSはMarkdown表のダウンロード操作時、joseはJWTの署名検証操作時にさらに遅延読み込みします。
 
@@ -127,10 +127,10 @@ Escape・閉じるボタン・ダイアログ背景のクリックで閉じ、�
 | --- | --- | --- |
 | compact | 40rem | IPアドレス確認 |
 | standard | 48rem | IP登録情報検索、システム情報、日時・UTC変換、パスワード生成 |
-| wide | 67.5rem | ホーム、全角・半角変換、Markdown表変換、JSON整形、JWTデバッガー |
+| wide | 67.5rem | ホーム、全角・半角変換、Markdown表変換、SQL整形、JSON整形、JWTデバッガー |
 | workspace | メイン領域いっぱい | 正規表現、画像変換、Mermaid |
 
-全角・半角変換、Markdown表変換、JSON整形は共通の `.layout-split` を使い、コンテナ幅42rem以下で入力と結果を縦に並べます。JWTは50rem以上で入力と結果の幅を45対55にします。
+全角・半角変換、Markdown表変換、SQL整形、JSON整形は共通の `.layout-split` を使い、コンテナ幅42rem以下で入力と結果を縦に並べます。JWTは50rem以上で入力と結果の幅を45対55にします。
 
 通常の操作ボタンは [DESIGN.mdの分類](../DESIGN.md#ボタンの使い分け) に従い、`styles/components/button.css` で状態を管理します。Markdown表変換は両方向とも結果のコピーを主操作、Excelのダウンロードを副操作、入力クリアを補助操作とします。入力クリアは空文字のときだけ無効になり、クリア後は入力にフォーカスが戻ります。日時表の時刻選択、画像比較の倍率操作やサンプルカードはそれぞれ専用の外観を保ちます。
 
@@ -320,6 +320,12 @@ textareaはCRLFをLFへ正規化しますが、コピーは変換時に生成し
 `logic.test.ts`は区切り・列数・空白・空セル、連続バックスラッシュ、コードスパンとbr、TSVの引用符・改行・不正入力、出力と往復、数値風文字列の保持を検証します。往復は共通の固定ケースとシード`0x5eed1234`の128表で両形式を検証し、Unicode・絵文字・結合文字、引用符・バッククォート、リテラルbrと実改行を組み合わせます。形式をまたぐ往復とCRLF／CRの正規化も別に検証します。`xlsx.test.ts`は実ファイルを再読み込みし、ヘッダーとデータの文字列型・数式風文字列・Unicode・空セル・書式・折り返し・列幅を検証します。行数・列数・UTF-16セル長の上限直前・上限・超過、空表・不揃いな列数、書き込み失敗も確認します。上限検証を`validateXlsxTable`に分離し、行数上限は同じ短い行を共有する参照配列で検証するため、100万行のXLSXは生成しません。`index.test.ts`は生成中の変更・破棄、生成失敗、Object URL解放を検証します。
 
 `format.test.ts`は配置4種、エスケープ後のASCII・全角・半角カナ・絵文字・結合文字幅、空白方向、最小区切り幅と1,000,000 UTF-16境界を検証します。`index.test.ts`は列配置の50／51境界、最大16,384列で50件に制限するDOM、末尾配置・列数減少によるページ調整、重複・空ヘッダー、入力エラーからの復帰、配置とパディングの出力・往復を確認します。`preview.test.ts`は許可構文、raw HTML・リンク・画像の安全表示、改行のエスケープ・コード保持、解析差、各サイズ上限・トークン上限を検証します。`tests/markdown-table.spec.ts`は両方向・エラー・クリア・再訪時の入力破棄、実Clipboard APIと失敗、XLSX遅延読み込み・実ダウンロード・再読み込み、非送信・非保存、モバイル両テーマとキーボード操作を検証します。`tests/markdown-table-preview.spec.ts`は実プレビューと配置selectのキーボード操作、51列のページ移動、Chromiumでの最大列数コピー、安全表示・200行超過後の変換維持、320px両テーマの横スクロールをChromiumとFirefoxで確認します。
+
+### SQL整形 — `sql-formatter`／テキスト・データ
+
+初回の整形時に専用Workerを生成し、sql-formatter 15.10.1（MIT）をWorker内だけで読み込みます。8方言の字句解析と整形に使用し、識別子・関数・型名の表記は維持します。パラメーター置換は行いません。例外には入力が含まれるため、画面には固定メッセージだけを表示します。
+
+textareaの改行をLFとしてUnicodeコードポイント単位で集計します。入力確定から300ms後に自動整形し、設定変更時は即時実行します。10,000文字超は手動のみ、100,000文字超は整形不可です。変更時に未完了のWorkerを停止し、要求IDで古い応答を除外します。正常終了時はWorkerを再利用し、5秒経過・起動失敗・ツール破棄時に解放します。SQLと設定は永続化しません。
 
 ### JSON整形 — `json-formatter`／テキスト・データ
 

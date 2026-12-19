@@ -10,6 +10,7 @@ test('条件変更、最大件数、一括コピーとリセット', async ({ pa
   page.on('request', request => requests.push(request.url()));
   await page.getByLabel('文字数', { exact: true }).fill('128');
   await expect(page.getByRole('slider')).toHaveValue('128');
+  await expect(output).toHaveValue(/^.{128}$/);
   await page.locator('.pg summary').click();
   await page.getByLabel('生成件数').fill('100');
   await expect(output).toHaveCount(100);

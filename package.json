@@ -37,6 +37,7 @@
     "lucide": "^1.92.0",
     "markdown-it": "15.1.0",
     "mermaid": "12.4.1",
+    "sql-formatter": "15.10.1",
     "string-width": "9.0.0"
   }
 }

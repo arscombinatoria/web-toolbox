@@ -7,6 +7,7 @@ const pages = [
   { id: 'system-info', name: 'システム情報' },
   { id: 'width-converter', name: '全角・半角変換' },
   { id: 'markdown-table', name: 'Markdown表変換' },
+  { id: 'sql-formatter', name: 'SQL整形' },
   { id: 'json-formatter', name: 'JSON整形' },
   { id: 'regex-visualizer', name: '正規表現ビジュアライザー' },
   { id: 'jwt-debugger', name: 'JWTデバッガー' },
