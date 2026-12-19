@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { encodeAvif } from './client';
 import { defaultAvifOptions } from './options';

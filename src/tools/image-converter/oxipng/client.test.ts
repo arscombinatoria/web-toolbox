@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { encodeOxipng } from './client';
 import { defaultOxipngOptions } from './options';

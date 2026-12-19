@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
 import { decode, inputType } from '../encoder';
 import { decodeJp2 } from './client';
