@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { runHeavyWorker } from '../worker-slot';
 import { encodeWebp } from './client';

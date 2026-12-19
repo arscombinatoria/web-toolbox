@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { decodeJp2, encodeJp2 } from './client';
 import type { Jp2Request } from './worker';
@@ -27,6 +26,7 @@ function setup() {
     reply(data: unknown) { this.onmessage?.(new MessageEvent('message', { data })); }
   }
   vi.stubGlobal('Worker', FakeWorker);
+  vi.stubGlobal('navigator', {});
   vi.stubGlobal('ImageBitmap', Bitmap);
   const copy = new Bitmap(8, 8);
   vi.stubGlobal('createImageBitmap', vi.fn(async () => copy));

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { runHeavyWorker } from '../worker-slot';
 import { encodeJxl } from './client';
@@ -21,6 +20,7 @@ const copy = { width: 2, height: 2, close: vi.fn() } as unknown as ImageBitmap;
 
 function setup() {
   vi.stubGlobal('Worker', MockWorker);
+  vi.stubGlobal('navigator', {});
   vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(copy));
   const controller = new AbortController();
   const onStart = vi.fn();
