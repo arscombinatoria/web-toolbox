@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Braces, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
+import { ArrowLeftRight, Braces, Database, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
 
 export interface ToolModule {
   mount(container: HTMLElement, input?: string): () => void;
@@ -54,6 +54,12 @@ export const tools: readonly ToolDefinition[] = [
     description: 'Markdown表とExcelデータの相互変換、XLSX出力',
     icon: Table,
     load: () => import('./tools/markdown-table/index'),
+  },
+  {
+    id: 'sql-formatter', layout: 'wide', name: 'SQL整形', category: 'text-data',
+    description: 'SQLの改行・インデント・キーワードの大文字小文字を整形',
+    icon: Database,
+    load: () => import('./tools/sql-formatter/index'),
   },
   {
     id: 'json-formatter', layout: 'wide', name: 'JSON整形', category: 'text-data',

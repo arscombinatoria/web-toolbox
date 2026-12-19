@@ -6,6 +6,7 @@ for (const [width, colorScheme] of [[1360, 'light'], [320, 'dark']] as const) {
     for (const [id, selector] of [
       ['', '.tool-card'],
       ['width-converter', '#width-input'],
+      ['sql-formatter', '#sql-input'],
       ['json-formatter', '#json-input'],
       ['password-generator', '#pg-results textarea'],
     ] as const) {
@@ -13,6 +14,10 @@ for (const [width, colorScheme] of [[1360, 'light'], [320, 'dark']] as const) {
         await page.goto(id ? './?tool=' + id : './');
         const content = page.locator(selector).first();
         await expect(content).toBeVisible();
+        if (id === 'sql-formatter') {
+          await page.getByRole('button', { name: 'サンプル' }).click();
+          await expect(page.locator('#sql-output')).toHaveValue(/SELECT/);
+        }
         if (id === 'json-formatter') {
           await page.getByRole('button', { name: 'サンプル' }).click();
           await expect(page.locator('.json-tool [data-token]').first()).toBeVisible();
