@@ -1,3 +1,4 @@
+import { tools } from '../src/registry';
 import { expect, test } from './fixtures';
 
 test('ホームのカード・選択状態・URL・履歴・再読み込みが本番サブパスで動く', async ({ page }) => {
@@ -10,8 +11,8 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(page).toHaveTitle('Web Toolbox');
   await expect(page.locator('.home h2')).toHaveText(['ネットワーク', 'テキスト・データ', '日時', '画像']);
   await expect(page.locator('.home h2')).toHaveText(await page.locator('.sidebar-slot nav h3').allTextContents());
-  await expect(page.locator('.tool-card')).toHaveCount(13);
-  await expect(cardIcons).toHaveCount(13);
+  await expect(page.locator('.tool-card')).toHaveCount(tools.length);
+  await expect(cardIcons).toHaveCount(tools.length);
   await expect(home.locator('svg')).toBeVisible();
   await expect(home).toHaveAttribute('aria-current', 'page');
   const initialHistory = await page.evaluate(() => history.length);
@@ -34,7 +35,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
     await expect(heading).toBeFocused();
     await expect(page).toHaveURL(/\/web-toolbox\/\?keep=yes$/);
     await expect(home).toHaveAttribute('aria-current', 'page');
-    await expect(cardIcons).toHaveCount(13);
+    await expect(cardIcons).toHaveCount(tools.length);
     await expect(page.getByRole('navigation').locator('[aria-current="page"]')).toHaveCount(1);
   }
   await page.goBack();
@@ -45,7 +46,7 @@ test('ホームのカード・選択状態・URL・履歴・再読み込みが�
   await expect(heading).toHaveText('ツールを選ぶ');
   await page.reload();
   await expect(heading).toHaveText('ツールを選ぶ');
-  await expect(cardIcons).toHaveCount(13);
+  await expect(cardIcons).toHaveCount(tools.length);
   await page.goBack();
   await expect(heading).toHaveText('日時・UTC変換');
   await expect(copyIcon).toBeVisible();
@@ -118,7 +119,7 @@ test('モバイルメニューの開閉・フォーカス・選択・デスク�
   await expect(menu).toHaveAttribute('aria-expanded', 'true');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('link', { name: 'ホーム', exact: true })).toBeFocused();
-  await expect(dialog.locator('nav a > svg')).toHaveCount(13);
+  await expect(dialog.locator('nav a > svg')).toHaveCount(tools.length + 1);
   const regexLink = dialog.getByRole('link', { name: '正規表現ビジュアライザー', exact: true });
   await expect(regexLink.locator('.sidebar-label')).toHaveText('正規表現ビジュアライザー');
   await expect(regexLink).not.toHaveAttribute('aria-label');
@@ -220,7 +221,7 @@ test('ホームはアプリと共通の起動コードだけを読み込み、�
   const requests: string[] = [];
   page.on('request', request => requests.push(request.url()));
   await page.goto('./');
-  await expect(page.locator('.tool-card')).toHaveCount(13);
+  await expect(page.locator('.tool-card')).toHaveCount(tools.length);
   // load完了までの全通信を確認し、動的チャンクや外部リクエストがないことを検証する。
   await page.waitForLoadState('networkidle');
   expect(requests.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
