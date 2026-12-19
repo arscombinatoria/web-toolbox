@@ -4,7 +4,7 @@
 
 ![Coverage](https://arscombinatoria.github.io/web-toolbox/coverage.svg)
 
-ブラウザで使える小さな便利ツール集です。IPアドレス確認、IP登録情報検索、システム情報、全角・半角変換、Markdown表変換、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
+ブラウザで使える小さな便利ツール集です。IPアドレス確認、IP登録情報検索、システム情報、全角・半角変換、Markdown表変換、JSON整形、正規表現ビジュアライザー、JWTデバッガー、パスワード生成、JST・UTC日時変換、画像変換、Mermaid → 画像を提供する、バックエンドを持たない静的SPAです。
 
 トップページのカードやサイドバーからツールを選べます。ヘッダーの「Web Toolbox」またはメニューの「ホーム」からトップページに戻れます。個別URLへの直接アクセス、再読み込み、ブラウザの戻る・進むに対応しています。モバイルではヘッダーからメニューを開けます。
 
@@ -23,6 +23,7 @@
 | [システム情報](https://arscombinatoria.github.io/web-toolbox/?tool=system-info) | OS、ブラウザ、画面などの確認と不具合報告用のコピー、全情報のJSON出力 |
 | [全角・半角変換](https://arscombinatoria.github.io/web-toolbox/?tool=width-converter) | 英数字・記号・カタカナ・スペースの双方向変換 |
 | [Markdown表変換](https://arscombinatoria.github.io/web-toolbox/?tool=markdown-table) | Markdown表とExcel貼り付け用TSVの相互変換、XLSX出力（XLSX読み込みは非対応） |
+| [JSON整形](https://arscombinatoria.github.io/web-toolbox/?tool=json-formatter) | JSONの整形・圧縮・構文チェック、キーの昇順ソート |
 | [正規表現ビジュアライザー](https://arscombinatoria.github.io/web-toolbox/?tool=regex-visualizer) | JavaScript正規表現の構造図・SVG出力、テキストへのマッチ確認 |
 | [パスワード生成](https://arscombinatoria.github.io/web-toolbox/?tool=password-generator) | 文字種・除外文字を指定して最大100件生成、強度表示、個別・一括コピー |
 | [JWTデバッガー](https://arscombinatoria.github.io/web-toolbox/?tool=jwt-debugger) | JWTのデコード、Claims・UTC/JST日時評価、HS256・RS256・ES256署名検証 |
@@ -74,6 +75,14 @@ RDAP.org（`https://rdap.org/ip/{IP}`）へブラウザから直接問い合わ�
 単一表のみを扱い、Markdownでは2行目に区切り行が必要です。列数不一致、不正な区切り行・引用符はエラーになります。列配置は読み取り、同じツール内で方向を切り替えたときExcelからのMarkdown生成へ引き継ぎます。複数表・結合セル・完全なCommonMark/GFM構文の解釈には対応しません。
 
 `<br>`、`<br/>`、`<br />`はセル内改行と相互変換します。コードスパン内とエスケープされたタグは文字列として保持し、変換自体は装飾やHTMLを解釈しません。プレビューでは指定したMarkdown装飾を表示し、リンクはクリックできない文字、画像は代替テキストとして扱います。危険なHTML・属性・URLはDOMに反映しません。Markdownの安全プレビューは200行・50列・5,000セル・200,000 UTF-16文字までです。セル内のパイプはコードスパン内でもエスケープが必要です。セル両端のASCIIスペース各1文字を構文上の余白として除去し、それ以上は保持します。列幅調整をオンにしたときの出力上限は1,000,000 UTF-16文字です。詳しい解析差・制約・上限は[詳細設計書](docs/architecture.md)を参照してください。
+
+## JSON整形
+
+JSONを貼り付けると自動で構文を確認します。「整形」ではスペース2個・4個・タブを選べます。「圧縮」では文字列内の空白を保ったまま1行にします。入力が空のときは「サンプル」で試せます。結果はボタンでコピーするか、選択して手動でコピーできます。
+
+「キーを昇順にソート」は各階層のオブジェクトに適用し、配列の順序は維持します。大きな整数、小数の末尾のゼロ、エスケープ表記を保持します。重複キーは警告してすべて残します。コメントや末尾のカンマには対応していません。エラー時は行と列を確認して入力を修正してください。
+
+処理はブラウザ内で完結します。入力5 MiB、出力10 MiB（UTF-8）、深さ256階層までです。出力が100 KiBまたは色分け対象が5,000個を超えると色分けを省略します。
 
 ## 正規表現ビジュアライザー
 
@@ -223,7 +232,7 @@ npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
 
 通常のE2Eにはホームと各ツールの初期表示を両テーマで検査するaxeテストが含まれます。目視確認の観点は[画面設計](DESIGN.md)を参照してください。
 
-ホーム、全角・半角変換、パスワード生成、Markdown表変換の表示差分を確認する場合、変更前のビルドで `npm run test:visual -- --update-snapshots` を実行し、変更後に再ビルドして `npm run test:visual` を実行します。Chromiumでホーム、全角・半角変換、パスワード生成は1360px幅のライトと320px幅のダークを比較します。Markdown表変換は320、768、1360、1920px幅の両テーマで初期表示、フォーカス、空入力、エラー、逆方向への変換を確認します。基準画像はフォントやOSに依存するためGit管理外です。同じ環境で比較し、差分を確認してから基準画像を更新してください。
+ホーム、全角・半角変換、JSON整形、パスワード生成、Markdown表変換の表示差分を確認する場合、変更前のビルドで `npm run test:visual -- --update-snapshots` を実行し、変更後に再ビルドして `npm run test:visual` を実行します。Chromiumでホーム、全角・半角変換、JSON整形、パスワード生成は1360px幅のライトと320px幅のダークを比較します。Markdown表変換は320、768、1360、1920px幅の両テーマで初期表示、フォーカス、空入力、エラー、逆方向への変換を確認します。基準画像はフォントやOSに依存するためGit管理外です。同じ環境で比較し、差分を確認してから基準画像を更新してください。
 
 previewを起動したターミナルはそのままにして、別のターミナルから`npm run test:e2e`を繰り返し実行してください。アプリケーションコードを変更した後は、再検証の前にビルドし直してください。previewを起動していない場合はPlaywrightが起動・終了を管理します。CIでは既存のpreviewを再利用しません。
 

@@ -1,0 +1,57 @@
+.json-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+  margin: var(--space-xl) 0;
+}
+.json-tool .json-options fieldset.ui-segment {
+  margin: 0;
+}
+.json-tool .ui-editor__header label {
+  margin-right: auto;
+  font-weight: 600;
+}
+.json-tool .layout-split :is(textarea.ui-textarea, pre.ui-textarea) {
+  box-sizing: border-box;
+  height: clamp(16rem, 42vh, 34rem);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 1rem/1.6 var(--font-mono);
+  padding: var(--space-lg);
+  margin: var(--space-sm) 0;
+  tab-size: 4;
+}
+.json-tool pre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.json-tool code {
+  font: inherit;
+}
+.json-tool small,
+#json-privacy {
+  color: var(--muted);
+  font-size: var(--font-sm);
+}
+.json-tool [data-token='key'] {
+  color: light-dark(#174ca4, #91caff);
+}
+.json-tool [data-token='string'] {
+  color: light-dark(#12653b, #86e3ac);
+}
+.json-tool [data-token='number'] {
+  color: light-dark(#964000, #ffb97c);
+}
+.json-tool [data-token='boolean'] {
+  color: light-dark(#73309d, #dbadff);
+}
+.json-tool [data-token='null'] {
+  color: var(--muted);
+}
+@container (max-width:42rem) {
+  .json-tool .layout-split :is(textarea.ui-textarea, pre.ui-textarea) {
+    height: 12rem;
+  }
+}

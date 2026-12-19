@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
+import { ArrowLeftRight, Braces, Clock, Globe, Image, ImageDown, KeyRound, Monitor, Search, ShieldCheck, Table, Workflow, type IconNode } from 'lucide';
 
 export interface ToolModule {
   mount(container: HTMLElement, input?: string): () => void;
@@ -54,6 +54,12 @@ export const tools: readonly ToolDefinition[] = [
     description: 'Markdown表とExcelデータの相互変換、XLSX出力',
     icon: Table,
     load: () => import('./tools/markdown-table/index'),
+  },
+  {
+    id: 'json-formatter', layout: 'wide', name: 'JSON整形', category: 'text-data',
+    description: 'JSONの整形・圧縮・構文チェック',
+    icon: Braces,
+    load: () => import('./tools/json-formatter/index'),
   },
   {
     id: 'regex-visualizer', layout: 'workspace', name: '正規表現ビジュアライザー', category: 'text-data',
