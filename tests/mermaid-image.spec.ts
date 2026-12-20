@@ -237,7 +237,7 @@ test('320px のダーク表示で Markdown 内のシーケンス図を開き、�
   await input.fill('flowchart TD\n A[ラベルが閉じていない');
   await expect(svgButton).toBeDisabled();
   await expect(pngButton).toBeDisabled();
-  await expect(page.getByRole('status')).toHaveText('Mermaid の構文を確認してください。');
+  await expect(page.getByRole('status')).toHaveText('Mermaid の構文を確認してください。（2行目付近）');
   await expect(page.locator('.mermaid-preview img')).not.toHaveAttribute('src');
   await input.fill('flowchart TD\n' + Array.from({ length: 151 }, (_, i) => `A${i} --> A${i + 1}`).join('\n'));
   await expect(page.getByRole('status')).toContainText('接続数は 150');
@@ -276,8 +276,8 @@ test('実際の構文エラーは確認できた入力行だけを表示する',
     { source: '\n' + probes.sequence, line: 4 },
     { source: fenced, line: 6 },
     { source: 'sequenceDiagram\n A->>B: test\n participant' },
-    { source: 'flowchart TD\n A --> B\n C[secretProbe' },
-    { source: 'sequenceDiagram\n A->>B: test\n loop example\n B->>A: reply' },
+    { source: 'flowchart TD\n A --> B\n C[secretProbe', line: 3 },
+    { source: 'sequenceDiagram\n A->>B: test\n loop example\n B->>A: reply', line: 3 },
   ];
   for (const { source, line } of cases) {
     await input.fill(source);

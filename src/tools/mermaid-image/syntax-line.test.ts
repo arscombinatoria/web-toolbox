@@ -1,12 +1,11 @@
+// @vitest-environment node
+import mermaid, { MermaidError } from 'mermaid';
 import { expect, it } from 'vitest';
 import { prepareInputWithLineOffset, sourceLineCount } from './logic';
 import { isSourceLine } from './protocol';
 import { syntaxLine } from './syntax-line';
 
 const source = 'flowchart TD\n A --> B\n C @@@ D\n B --> E';
-const hash = { line: 2, loc: { first_line: 3, last_line: 3 }, token: 'SPACE', text: ' ' };
-const parserError = (fields: Record<string, unknown> = {}) =>
-  Object.assign(new Error('Parse error on line 3:\nprivate source'), { hash: { ...hash, ...fields } });
 
 it.each([
   [source, 3],
@@ -14,38 +13,43 @@ it.each([
   ['\n~~~mermaid\n \n' + source + '\n~~~\n', 6],
   ['\r\n```mermaid\r\n\r\n' + source.replaceAll('\n', '\r\n') + '\r\n```', 6],
   ['\r\r' + source.replaceAll('\n', '\r'), 5],
-])('入力欄の元の行番号に対応づける', (raw, expected) => {
-  expect(syntaxLine(parserError(), prepareInputWithLineOffset(raw), sourceLineCount(raw))).toBe(expected);
-});
-
-it('改行を先に数えるシーケンス図の位置を扱う', () => {
-  const input = prepareInputWithLineOffset('sequenceDiagram\nA->>B: test\nblarg\nB->>A: reply');
-  expect(syntaxLine(parserError({ line: 3, token: 'NEWLINE', text: '\n' }), input, 4)).toBe(3);
+  ['flowchart TD\n %% comment\n C @@@ D\n B --> E', 3],
+  ['sequenceDiagram\nA->>B: test\nblarg\nB->>A: reply', 3],
+  ['flowchart TD\n A[未完了', 2],
+  ['sequenceDiagram\n A->>B: test\n loop example\n B->>A: reply', 3],
+  ['sequenceDiagram\n A->>B: test\n participant', undefined],
+])('Mermaid の構文エラーを入力欄の元の行番号に対応づける: %s', async (raw, expected) => {
+  const input = prepareInputWithLineOffset(raw);
+  const error = await mermaid.render('diagram', input.source).catch((failure: unknown) => failure);
+  if (!(error instanceof MermaidError)) throw new Error('Expected MermaidError');
+  expect(error.code).toBe('SYNTAX');
+  expect(syntaxLine(error, input, sourceLineCount(raw))).toBe(expected);
 });
 
 it.each([
-  new Error('Parse error on line 3:\nno location'),
-  { hash },
-  parserError({ loc: undefined }),
-  parserError({ line: 3 }),
-  parserError({ line: 2.5 }),
-  parserError({ loc: { first_line: 2, last_line: 3 } }),
-  parserError({ loc: { first_line: 3, last_line: 4 } }),
-  parserError({ token: 1, text: '' }),
-  Object.assign(new Error('Lexical error on line 3.'), { hash }),
-])('位置が欠落・不整合・EOF の場合は行番号を返さない', (error) => {
-  expect(syntaxLine(error, prepareInputWithLineOffset(source), 4)).toBeUndefined();
+  { line: undefined }, { line: 2 }, { line: 2.5 }, { line: 5 },
+  { offset: undefined }, { offset: -1 }, { offset: 1.5 }, { offset: source.length },
+  { length: undefined }, { length: 0 }, { length: -1 }, { length: 0.5 }, { length: source.length },
+])('位置が欠落・不整合・EOF の場合は行番号を返さない', (fields) => {
+  const position = { line: 3, offset: 28, length: 1, ...fields };
+  expect(syntaxLine(position, prepareInputWithLineOffset(source), 4)).toBeUndefined();
 });
 
-it('コメント除去、追加された末尾の改行、入力外の位置は案内しない', () => {
-  expect(syntaxLine(parserError(), prepareInputWithLineOffset('%% comment\n' + source), 5)).toBeUndefined();
-  expect(syntaxLine(parserError({ line: 3, token: 'NEWLINE', text: '\n' }),
-    prepareInputWithLineOffset('sequenceDiagram\nA->>B: test\nblarg'), 3)).toBeUndefined();
-  expect(syntaxLine(parserError(), prepareInputWithLineOffset(source), 2)).toBeUndefined();
-  expect(syntaxLine(parserError(), prepareInputWithLineOffset('flowchart TD\n A --> B'), 3)).toBeUndefined();
+it('補正後の行が入力範囲外なら案内しない', () => {
+  expect(syntaxLine({ line: 3, offset: 28, length: 1 }, prepareInputWithLineOffset(source), 2)).toBeUndefined();
 });
 
 it.each([0, -1, 2.5, NaN, Infinity, 5, '3', null, undefined])('メッセージの行番号を検証する', (line) => {
   expect(isSourceLine(line, 4)).toBe(false);
   expect(isSourceLine(4, 4)).toBe(true);
+});
+
+it('150 接続は描画し、151 接続は maxEdges として拒否する', async () => {
+  mermaid.initialize({ maxEdges: 150 });
+  const edges = Array.from({ length: 150 }, (_, i) => `A${i} --> A${i + 1}`).join('\n');
+  const source = 'flowchart TD\n' + edges;
+  await expect(mermaid.render('diagram', source)).resolves.toHaveProperty('svg');
+  await expect(mermaid.render('diagram', source + '\nA150 --> A151')).rejects.toMatchObject({
+    code: 'LIMIT', limit: 'maxEdges',
+  });
 });
