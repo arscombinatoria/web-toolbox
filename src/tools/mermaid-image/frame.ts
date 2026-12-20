@@ -1,4 +1,4 @@
-import mermaid from 'mermaid';
+import mermaid, { MermaidError } from 'mermaid';
 import { maxEdges, maxInputLength, messages, prepareInputWithLineOffset, sourceLineCount } from './logic';
 import { isRenderRequest, renderErrors, type RenderError, type RenderRequest } from './protocol';
 import { finalizeSvg } from './svg';
@@ -7,9 +7,7 @@ import { syntaxLine } from './syntax-line';
 mermaid.initialize({
   startOnLoad: false,
   securityLevel: 'strict',
-  suppressErrorRendering: true,
   logLevel: 'fatal',
-  htmlLabels: false,
   fontFamily: 'system-ui, sans-serif',
   maxTextSize: maxInputLength,
   maxEdges,
@@ -24,13 +22,17 @@ mermaid.initialize({
 });
 
 const origin = window.location.origin;
-const stage = document.createElement('div');
-document.body.append(stage);
 let pending: RenderRequest | undefined;
 let rendering = false;
 
-function errorCode(error: unknown, fallback: RenderError): RenderError {
-  return renderErrors.find((key) => error instanceof Error && error.message === messages[key]) ?? fallback;
+function errorCode(error: unknown): RenderError {
+  if (error instanceof MermaidError) {
+    if (error.code === 'LIMIT' && error.limit === 'maxEdges') return 'edges';
+    if (error.code === 'LIMIT' && error.limit === 'maxSourceLength') return 'long';
+    if (error.code === 'UNSUPPORTED_DIAGRAM') return 'type';
+    return error.code === 'SYNTAX' ? 'syntax' : 'renderer';
+  }
+  return renderErrors.find((key) => error instanceof Error && error.message === messages[key]) ?? 'renderer';
 }
 
 async function drain() {
@@ -40,21 +42,17 @@ async function drain() {
       const { id, source } = pending;
       pending = undefined;
       const reply = { type: 'mermaid-result', id };
-      let error: RenderError = 'syntax';
       let input: ReturnType<typeof prepareInputWithLineOffset> | undefined;
       try {
         input = prepareInputWithLineOffset(source);
-        const { svg } = await mermaid.render('mermaid-diagram', input.source, stage);
-        error = 'renderer';
+        const { svg } = await mermaid.render('mermaid-diagram', input.source);
         const result = finalizeSvg(svg);
         window.parent.postMessage({ ...reply, result }, origin);
       } catch (failure) {
-        if (failure instanceof Error && failure.message.startsWith('Edge limit exceeded')) error = 'edges';
-        const code = errorCode(failure, error);
-        const line = code === 'syntax' && input ? syntaxLine(failure, input, sourceLineCount(source)) : undefined;
+        const code = errorCode(failure);
+        const line = code === 'syntax' && input && failure instanceof MermaidError
+          ? syntaxLine(failure, input, sourceLineCount(source)) : undefined;
         window.parent.postMessage({ ...reply, error: code, ...(line === undefined ? {} : { line }) }, origin);
-      } finally {
-        stage.replaceChildren();
       }
     }
   } finally {
