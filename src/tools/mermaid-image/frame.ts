@@ -9,7 +9,6 @@ mermaid.initialize({
   securityLevel: 'strict',
   suppressErrorRendering: true,
   logLevel: 'fatal',
-  htmlLabels: false,
   fontFamily: 'system-ui, sans-serif',
   maxTextSize: maxInputLength,
   maxEdges,
