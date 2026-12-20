@@ -367,6 +367,25 @@ test('空欄にサンプルを入れ、倍率別の表示寸法とダウンロ�
   await expect(sample).toHaveCount(0);
   const svg = (await download(page, svgButton, 'svg')).toString('utf8');
   expect(svg).toContain('内容を確認');
+  expect(svg).not.toContain('var(');
+  // Sample only: inspect the middle label and the gap above it, away from the node borders.
+  const colors = await page.locator('.mermaid-preview img').evaluate(async (image: HTMLImageElement) => {
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const width = canvas.width = image.naturalWidth;
+    const height = canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(image, 0, 0);
+    const middle = ctx.getImageData(width / 2 - 30, height / 2 - 8, 60, 16).data;
+    const gap = ctx.getImageData(width / 2 - 8, height * 0.25, 16, height * 0.15).data;
+    const darkPixels = (data: Uint8ClampedArray) =>
+      data.filter((value, i) => i % 4 === 0 && value < 160).length;
+    return { ink: darkPixels(middle), connector: darkPixels(gap), background: ctx.getImageData(20, height / 2, 1, 1).data[0] };
+  });
+  expect(colors.background).toBeGreaterThan(180);
+  expect(colors.background).toBeLessThan(255);
+  expect(colors.ink).toBeGreaterThan(20);
+  expect(colors.connector).toBeGreaterThan(20);
   const { width, height } = await pngPixels(page, await download(page, pngButton, 'png'));
   await expect(status).toHaveText(`SVG: ${width} × ${height} px / PNG (1×): ${width} × ${height} px`);
   await page.getByRole('combobox', { name: 'PNG 倍率' }).selectOption('2');

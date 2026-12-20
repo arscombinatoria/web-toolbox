@@ -7,6 +7,8 @@ import { syntaxLine } from './syntax-line';
 mermaid.initialize({
   startOnLoad: false,
   securityLevel: 'strict',
+  // Export literal colors because SVG sanitization removes CSS variables.
+  output: { cssVariables: false },
   logLevel: 'fatal',
   fontFamily: 'system-ui, sans-serif',
   maxTextSize: maxInputLength,
